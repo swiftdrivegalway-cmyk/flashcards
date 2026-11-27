@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15201F" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Thai flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F2F4EF; --surface:#FFFFFF; --ink:#1F2A2E; --muted:#5E6B6C;
+  --saffron:#C9860A; --jade:#2F7D6B; --lotus:#B3474F; --line:#D8DED8;
+  --thai:"Sarabun","Thonburi","Tahoma","Noto Sans Thai Looped","Leelawadee UI",serif;
+  --latin:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#15201F; --surface:#1E2B2A; --ink:#E9EFEC; --muted:#9FB0AD;
+    --saffron:#F0B23A; --jade:#5BB89F; --lotus:#E07A80; --line:#2E3E3C;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--latin);-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+  padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:600 15px var(--latin);
+  padding:10px 0;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.progress{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin:0}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--saffron);transition:width .4s ease}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  padding:28px 8px;min-height:320px}
+.tag{font-size:13px;color:var(--muted);margin:0 0 18px;padding:4px 12px;border:1px solid var(--line);border-radius:999px}
+.tag.solo{border-color:var(--saffron);color:var(--saffron)}
+.thai{font-family:var(--thai);font-size:clamp(56px,17vw,96px);line-height:1.35;margin:0;word-break:break-word}
+.thai.long{font-size:clamp(34px,9.5vw,52px)}
+.translit{font-size:22px;color:var(--saffron);margin:14px 0 0;min-height:1.4em;font-weight:600;letter-spacing:.01em}
+.english{font-size:20px;margin:10px 0 0;min-height:1.4em}
+.hide{visibility:hidden}
+footer{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px}
+.row[hidden]{display:none}
+.btn{flex:1;border:0;border-radius:16px;padding:18px 0;font:700 17px var(--latin);cursor:pointer}
+.primary{background:var(--ink);color:var(--bg)}
+.miss{background:transparent;color:var(--lotus);border:2px solid var(--lotus)}
+.hit{background:var(--jade);color:#fff}
+.well{background:var(--saffron);color:#1F2A2E}
+#gradeRow .btn{font-size:15px;padding:16px 4px}
+.meta{display:flex;gap:8px;align-items:center;margin:0 0 18px}
+.meta .tag{margin:0}
+.cat{margin:0;font-size:13px;color:var(--muted);font-style:italic}
+.speak{margin-top:16px;display:inline-flex;gap:8px;align-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:600 15px var(--latin);cursor:pointer}
+.catsel{width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 15px var(--latin)}
+.catsel[hidden]{display:none}
+.example{margin-top:18px;background:transparent;border:1px dashed var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:4px;max-width:100%}
+.exth{font-family:var(--thai);font-size:22px}
+.exen{font:15px var(--latin);color:var(--muted)}
+.link{background:none;border:0;color:var(--muted);font:14px var(--latin);padding:8px;cursor:pointer;align-self:center}
+button:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="seg">
+      <button data-deck="words" aria-pressed="true">Words</button>
+      <button data-deck="sentences" aria-pressed="false">Sentences</button>
+    </div>
+    <select id="catSel" class="catsel" aria-label="Category"></select>
+    <p class="progress"><span id="learned"></span><span id="newtoday"></span><span id="toreview"></span></p>
+    <div class="bar"><span id="fill"></span></div>
+  </header>
+
+  <section class="card" aria-live="polite">
+    <div class="meta"><p class="tag" id="tag"></p><p class="cat" id="cat"></p></div>
+    <p class="thai" id="thai" lang="th"></p>
+    <button class="speak" id="speak" aria-label="Hear it in Thai">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Hear it
+    </button>
+    <p class="translit" id="translit"></p>
+    <p class="english" id="english"></p>
+    <button class="example hide" id="example" lang="th"><span class="exth" id="exTh"></span><span class="exen" id="exEn"></span></button>
+  </section>
+
+  <footer>
+    <div class="row" id="revealRow"><button class="btn primary" id="reveal">Show meaning</button></div>
+    <div class="row" id="gradeRow" hidden>
+      <button class="btn miss" id="miss">Didn't know</button>
+      <button class="btn hit" id="hit">Knew it</button>
+      <button class="btn well" id="well">Know it well</button>
+    </div>
+    <div class="row" id="doneRow" hidden><button class="btn primary" id="more">Learn 10 more</button></div>
+    <button class="link" id="voiceBtn">Voice</button>
+    <button class="link" id="reset">Reset progress</button>
+  </footer>
+</main>
+
+<script>
+const WORDS = `
+วันจันทร์|wan jan|Monday
+วันอังคาร|wan ang-khan|Tuesday
+วันพุธ|wan phút|Wednesday
+วันพฤหัส|wan phá-réu-hàt|Thursday
+วันศุกร์|wan sùk|Friday
+วันเสาร์|wan sǎo|Saturday
+วันอาทิตย์|wan a-thít|Sunday
+มกราคม|mók-ga-ra-khom|January
+กุมภาพันธ์|gum-pha-phan|February
+มีนาคม|mee-na-khom|March
+เมษายน|me-sǎ-yon|April
+พฤษภาคม|phréut-sà-pha-khom|May
+มิถุนายน|mí-thù-na-yon|June
+กรกฎาคม|ga-rá-ga-da-khom|July
+สิงหาคม|sǐng-hǎ-khom|August
+กันยายน|gan-ya-yon|September
+ตุลาคม|tù-la-khom|October
+พฤศจิกายน|phréut-sà-jì-ga-yon|November
+ธันวาคม|than-wa-khom|December
+ดีใจ|dee-jai|glad / happy
+เสียใจ|sǐa-jai|sad / sorry
+มีความสุข|mee khwam-sùk|happy (content)
+เศร้า|sâo|sad
+โกรธ|gròt|angry
+กลัว|glua|afraid
+เบื่อ|bèua|bored
+ตื่นเต้น|tèun-tên|excited
+กังวล|gang-won|worried
+เครียด|khrîat|stressed
+เหงา|ngǎo|lonely
+อาย|ai|shy / embarrassed
+แปลกใจ|plàek-jai|surprised
+ผิดหวัง|phìt-wǎng|disappointed
+ภูมิใจ|phum-jai|proud
+สบายใจ|sa-bai-jai|at ease / relieved
+ใจเย็น|jai-yen|calm / patient
+ใจร้อน|jai-rón|impatient
+หงุดหงิด|ngùt-ngìt|irritable
+รำคาญ|ram-khan|annoyed
+ความรู้สึก|khwam rú-sèuk|feeling
+คิดถึง|khít-thěung|miss (someone)
+อาชีพ|a-chêep|job / occupation
+พยาบาล|pha-ya-ban|nurse
+ทหาร|thá-hǎn|soldier
+ตำรวจ|tam-rùat|police officer
+ทนาย|thá-nai|lawyer
+วิศวกร|wít-sà-wa-gon|engineer
+พนักงาน|phá-nák-ngan|employee / staff
+พนักงานขาย|phá-nák-ngan khǎi|salesperson
+ผู้จัดการ|phû-jàt-gan|manager
+เจ้าของ|jâo-khǒng|owner
+พ่อครัว|phô-khrua|cook / chef
+คนขับรถ|khon khàp rót|driver
+ช่าง|châng|mechanic / technician
+ช่างตัดผม|châng tàt phǒm|barber / hairdresser
+ชาวนา|chao-na|farmer
+นักเรียน|nák-rian|school student
+นักศึกษา|nák-sèuk-sǎ|university student
+นักธุรกิจ|nák thú-rá-gìt|businessperson
+ข้าราชการ|khâ-rât-cha-gan|civil servant
+เภสัชกร|phe-sàt-cha-gon|pharmacist
+หมอฟัน|mǒ-fan|dentist
+แม่บ้าน|mâe-bân|housekeeper / housewife
+เกษียณ|ga-sǐan|retired
+ว่างงาน|wâng-ngan|unemployed
+เงินเดือน|ngoen-deuan|salary
+บริษัท|bor-ri-sàt|company
+สัมภาษณ์|sǎm-phât|interview
+ตัดสินใจ|tàt-sǐn-jai|decide
+ประสบการณ์|pra-sòp-gan|experience
+เปลี่ยน|plìan|change
+ปัญหา|pan-hǎ|problem
+แก้ไข|gâe-khǎi|fix / solve
+อธิบาย|a-thí-bai|explain
+แนะนำ|náe-nam|recommend / introduce
+เลือก|lêuak|choose
+ตั้งใจ|tâng-jai|intend / pay attention
+พยายาม|pha-ya-yam|try
+สำเร็จ|sǎm-rèt|succeed
+ยอมรับ|yom-ráp|accept / admit
+ปฏิเสธ|pà-tì-sèt|refuse / deny
+เชื่อ|chêua|believe
+สงสัย|sǒng-sǎi|doubt / wonder
+สังเกต|sǎng-gèt|notice
+เตรียม|triam|prepare
+วางแผน|wang-phǎen|plan
+นัด|nát|appointment / arrange to meet
+ยกเลิก|yók-lôek|cancel
+เลื่อน|lêuan|postpone
+เสร็จ|sèt|finished
+ตรวจ|trùat|check / examine
+จอง|jong|book / reserve
+เช่า|châo|rent
+ยืม|yeum|borrow
+คืน|kheun|give back
+ซ่อม|sôm|repair
+ทำความสะอาด|tham khwam sa-àt|clean (verb)
+ทำอาหาร|tham a-hǎn|cook
+ซักผ้า|sák-phâ|do the laundry
+ล้าง|láng|wash
+เก็บ|gèp|keep / tidy / collect
+ทิ้ง|thíng|throw away / leave behind
+หาย|hǎi|disappear / get better
+ตก|tòk|fall / drop
+แตก|tàek|break / shatter
+เสีย|sǐa|broken / gone off
+ใช้|chái|use
+ต่อ|tòr|continue / connect
+หยุด|yùt|stop
+จบ|jòp|end / finish
+ชนะ|chá-ná|win
+แพ้|pháe|lose / be allergic
+ฝึก|fèuk|practise
+สอน|sǒn|teach
+แปล|plae|translate / mean
+ออกเสียง|òk sǐang|pronounce
+ความหมาย|khwam-mǎi|meaning
+คำ|kham|word
+ประโยค|pra-yòk|sentence
+ตัวอย่าง|tua-yàng|example
+คำถาม|kham-thǎm|question
+คำตอบ|kham-tòp|answer
+ความคิด|khwam-khít|idea / thought
+เหตุผล|hèt-phǒn|reason
+ผล|phǒn|result
+โอกาส|o-gàt|chance / opportunity
+ความเสี่ยง|khwam-sìang|risk
+ความจริง|khwam-jing|truth
+ความลับ|khwam-láp|secret
+ความรัก|khwam-rák|love (noun)
+ความสุข|khwam-sùk|happiness
+ชีวิต|chee-wít|life
+อนาคต|a-na-khót|future
+อดีต|a-dèet|the past
+ปัจจุบัน|pàt-ju-ban|present / nowadays
+ประเทศ|pra-thêt|country
+ต่างประเทศ|tàng pra-thêt|abroad
+ชาวต่างชาติ|chao tàng-chât|foreigner
+วัฒนธรรม|wát-tha-na-tham|culture
+ศาสนา|sàt-sa-nǎ|religion
+ข่าว|khào|news
+อากาศ|a-gàt|weather / air
+ราคา|ra-kha|price
+ส่วนลด|sùan-lót|discount
+ใบเสร็จ|bai-sèt|receipt
+เงินสด|ngoen-sòt|cash
+บัตรเครดิต|bàt khre-dìt|credit card
+ค่าเช่า|khâ-châo|rent (money)
+ภาษี|pha-sěe|tax
+สัญญา|sǎn-ya|contract / promise
+เอกสาร|èk-ga-sǎn|document
+หนังสือเดินทาง|nǎng-sěu doen-thang|passport
+วีซ่า|wee-sâ|visa
+ที่อยู่|thêe-yù|address
+เบอร์โทร|boe-tho|phone number
+อายุ|a-yú|age
+วันเกิด|wan-gòet|birthday
+แต่งงาน|tàeng-ngan|marry
+งานแต่งงาน|ngan tàeng-ngan|wedding
+หย่า|yà|divorce
+แฟน|faen|boyfriend / girlfriend
+ญาติ|yât|relative
+ลุง|lung|uncle (older than parent)
+ป้า|pâ|aunt (older than parent)
+ปู่|pù|grandfather (dad's side)
+ย่า|yâ|grandmother (dad's side)
+ตา|ta|grandfather (mum's side)
+ยาย|yai|grandmother (mum's side)
+หลาน|lǎn|grandchild / niece / nephew
+เพื่อนบ้าน|phêuan-bân|neighbour
+สุขภาพ|sùk-kha-phâp|health
+ออกกำลังกาย|òk gam-lang gai|exercise
+อาการ|a-gan|symptom
+ไข้|khâi|fever
+ไอ|ai|cough
+เจ็บ|jèp|hurt / sore
+บาดเจ็บ|bàt-jèp|injured
+อุบัติเหตุ|u-bàt-tì-hèt|accident
+ปวดหัว|pùat-hǔa|headache
+ท้องเสีย|thóng-sǐa|diarrhoea
+คลื่นไส้|khlêun-sâi|nauseous
+นอนไม่หลับ|non mâi làp|can't sleep
+น้ำหนัก|nám-nàk|weight
+สูง|sǔng|tall / high
+เตี้ย|têa|short (height)
+อ้วน|ûan|fat
+ผอม|phǒm|thin
+แข็งแรง|khǎeng-raeng|strong / healthy
+หน้าตา|nâ-ta|looks / appearance
+นิสัย|ní-sǎi|personality / habit
+ใจดี|jai-dee|kind
+ขี้เกียจ|khêe-gìat|lazy
+ขยัน|kha-yǎn|hard-working
+ฉลาด|cha-làt|clever
+ตลก|ta-lòk|funny
+จริงจัง|jing-jang|serious
+ซื่อสัตย์|sêu-sàt|honest
+เห็นแก่ตัว|hěn-gàe-tua|selfish
+สำคัญ|sǎm-khan|important
+จำเป็น|jam-pen|necessary
+เป็นไปได้|pen pai dâi|possible
+แน่นอน|nâe-non|certainly
+อาจจะ|àt-ja|maybe / might
+คงจะ|khong-ja|probably
+เกือบ|gèuap|almost
+เพิ่ง|phôeng|just (recently)
+ตลอด|ta-lòt|all the time / throughout
+บ่อย|bòi|often
+ไม่ค่อย|mâi khôi|not very / rarely
+ทันที|than-thee|immediately
+ในที่สุด|nai thêe-sùt|finally
+ก่อน|gòn|before
+หลัง|lǎng|after / behind
+ระหว่าง|ra-wàng|between / during
+ข้างใน|khâng-nai|inside
+ข้างนอก|khâng-nôk|outside
+ข้างหน้า|khâng-nâ|in front
+ตรงข้าม|trong-khâm|opposite
+แถว|thǎeo|area / around
+ทาง|thang|way / route
+ซอย|soi|lane / side street
+สี่แยก|sèe-yâek|crossroads
+ไฟแดง|fai-daeng|traffic light
+สะพาน|sa-phan|bridge
+ห้าง|hâng|shopping mall
+ร้านขายยา|rán khǎi ya|pharmacy
+ไปรษณีย์|prai-sa-nee|post office
+สถานีตำรวจ|sa-thǎ-nee tam-rùat|police station
+สถานทูต|sa-thǎn-thût|embassy
+ตรวจคนเข้าเมือง|trùat khon khâo meuang|immigration
+ปีหน้า|pee nâ|next year
+ปีที่แล้ว|pee thêe-láeo|last year
+อาทิตย์หน้า|a-thít nâ|next week
+เดือนที่แล้ว|deuan thêe-láeo|last month
+สุดสัปดาห์|sùt sàp-da|weekend
+ตอนบ่าย|ton bài|afternoon
+ตอนเย็น|ton yen|evening
+เที่ยง|thîang|noon
+เที่ยงคืน|thîang-kheun|midnight
+ครึ่ง|khrêung|half
+หน้าฝน|nâ fǒn|rainy season
+หน้าหนาว|nâ nǎo|cool season
+หน้าร้อน|nâ rón|hot season
+เทศกาล|thêt-sa-gan|festival
+วันหยุด|wan yùt|holiday / day off
+งั้น|ngán|so / in that case
+ถ้างั้น|thâ ngán|then, in that case
+แล้วก็|láeo gôr|and then
+เพราะว่า|phrór wâ|because
+ดังนั้น|dang nán|therefore
+แต่ว่า|tàe wâ|but
+หรือว่า|rěu wâ|or / or is it that
+คือ|kheu|is / that is / well...
+คือว่า|kheu wâ|the thing is...
+แบบว่า|bàep wâ|like... / kind of
+ที่จริง|thêe jing|actually
+จริงๆ|jing jing|really / truly
+อีกอย่าง|èek yàng|besides / another thing
+ว่าแต่|wâ tàe|by the way
+เช่น|chên|for example / such as
+ยังไงก็ตาม|yang-ngai gôr tam|anyway / however
+อย่างน้อย|yàng nói|at least
+ประมาณ|pra-man|about / roughly
+แค่|khâe|only / just
+เหมือน|měuan|like / similar to
+เหมือนกัน|měuan gan|the same / me too
+ทั้งหมด|tháng mòt|all / everything
+ทุกอย่าง|thúk yàng|everything
+ทุกคน|thúk khon|everyone
+บางที|bang thee|maybe / sometimes
+บางคน|bang khon|some people
+อีกครั้ง|èek khráng|again / once more
+ต่อไป|tòr pai|next / from now on
+หลังจากนั้น|lǎng jàk nán|after that
+ตอนที่|ton thêe|when (at the time)
+เมื่อ|mêua|when
+ทีนี้|thee née|now then
+ตรงนี้|trong née|right here
+ตรงนั้น|trong nán|right there
+ที่นี่|thêe nêe|here
+ที่นั่น|thêe nân|there
+ยังไง|yang-ngai|how
+ไง|ngai|how / hey (casual)
+อันไหน|an nǎi|which one
+เรื่อง|rêuang|matter / story / about
+อะไรก็ได้|a-rai gôr dâi|anything is fine
+ไม่เคย|mâi khoei|never (have)
+เคย|khoei|have ever / used to
+กำลัง|gam-lang|in the middle of (-ing)
+ควร|khuan|should
+น่าจะ|nâ ja|probably / should be
+อยากให้|yàk hâi|want (someone) to
+พร้อม|phróm|ready
+เรียบร้อย|rîap-rói|done / all sorted
+เสร็จแล้ว|sèt láeo|it's done
+ตกลง|tòk-long|OK / agreed
+แน่ใจ|nâe-jai|sure
+ไม่แน่|mâi nâe|not sure / maybe
+ระวัง|ra-wang|be careful
+ใจเย็นๆ|jai yen yen|calm down
+ช่างมันเถอะ|châng man thòe|forget it / never mind
+ไม่มีปัญหา|mâi mee pan-hǎ|no problem
+ไม่จริง|mâi jing|not true / no way
+จำได้|jam dâi|can remember
+จำไม่ได้|jam mâi dâi|can't remember
+บอก|bòk|tell
+พูดว่า|phût wâ|say that
+ได้ยิน|dâi yin|hear
+รู้จัก|rú-jàk|know (a person or place)
+หมายถึง|mǎi thěung|mean
+หมายความว่า|mǎi khwam wâ|it means that
+เข้าใจผิด|khâo-jai phìt|misunderstand
+ลอง|long|try (out)
+ดูเหมือน|du měuan|seem / look like
+เลย|loei|at all / really / so
+หน่อย|nòi|a bit (softens requests)
+นะ|ná|softener (OK?)
+สิ|sì|go on (urging)
+เถอะ|thòe|let's (urging)
+เหรอ|rǒe|really? (question)
+หรอก|ròk|not really (softener)
+ล่ะ|lâ|then? / what about...?
+มั้ย|mái|question word (casual)
+อ้อ|ôr|oh, I see
+เออ|oe|yeah (casual)
+เปล่า|plào|no / not at all
+ไม่ใช่|mâi châi|it's not / no
+ก็ได้|gôr dâi|OK then / fine
+ได้เลย|dâi loei|sure / go ahead
+ไม่ไหว|mâi wǎi|can't manage / too much
+พอแล้ว|phor láeo|that's enough
+พอดี|phor-dee|just right / as it happens
+ยังไม่|yang mâi|not yet
+เดี๋ยว|dǐao|in a moment / hang on
+เร็วๆ|reo reo|quickly / hurry
+ช้าๆ|chá chá|slowly
+ด้วยกัน|dûay gan|together
+คนเดียว|khon diao|alone
+เอง|eng|myself / by oneself
+ของ|khǒng|thing / of (belonging)
+อัน|an|thing / one
+ตัว|tua|body / counter for animals and clothes
+ครั้ง|khráng|time (occasion)
+อย่าง|yàng|kind / way / like
+แบบ|bàep|style / type / like
+วิธี|wí-thee|method / way
+ส่วนใหญ่|sùan yài|mostly
+ค่อนข้าง|khôn-khâng|quite / rather
+นิดเดียว|nít diao|just a little
+เยอะ|yóe|a lot (casual)
+หลาย|lǎi|several / many
+อื่น|èun|other
+ตั้งแต่|tâng-tàe|since
+จนถึง|jon thěung|until
+แทน|thaen|instead
+เพื่อ|phêua|in order to / for
+สำหรับ|sǎm-ràp|for
+เกี่ยวกับ|gìao gàp|about / related to
+ถึง|thěung|arrive / reach
+กลับมา|glàp ma|come back
+ออกไป|òk pai|go out
+เข้ามา|khâo ma|come in
+ขึ้น|khêun|go up / get on
+ลง|long|go down / get off
+ผ่าน|phàn|pass / through
+เดินทาง|doen-thang|travel
+เที่ยว|thîao|go out / travel for fun
+พัก|phák|rest / stay
+นอนหลับ|non làp|fall asleep
+คุย|khui|chat / talk
+เล่า|lâo|tell (a story)
+บ่น|bòn|complain
+หัวเราะ|hǔa-rór|laugh
+ร้องไห้|róng-hâi|cry
+ยิ้ม|yím|smile
+ทะเลาะ|tha-lór|argue
+ห่วง|hùang|worry about
+สนใจ|sǒn-jai|be interested
+อาหารเช้า|a-hǎn cháo|breakfast
+อาหารกลางวัน|a-hǎn glang-wan|lunch
+อาหารเย็น|a-hǎn yen|dinner
+ของหวาน|khǒng wǎn|dessert
+ของว่าง|khǒng wâng|snack
+เครื่องดื่ม|khrêuang dèum|drink (noun)
+น้ำเปล่า|nám plào|plain water
+น้ำผลไม้|nám phǒn-la-mái|fruit juice
+น้ำมะพร้าว|nám ma-phráo|coconut water
+ชาเย็น|cha yen|Thai iced tea
+กาแฟเย็น|ga-fae yen|iced coffee
+ข้าวเหนียว|khâo nǐao|sticky rice
+ข้าวผัด|khâo phàt|fried rice
+ข้าวต้ม|khâo tôm|rice soup
+ข้าวมันไก่|khâo man gài|chicken rice
+ผัดกะเพรา|phàt ga-phrao|holy basil stir-fry
+ส้มตำ|sôm-tam|papaya salad
+ต้มยำ|tôm-yam|tom yum soup
+แกงเขียวหวาน|gaeng khǐao wǎn|green curry
+ข้าวซอย|khâo soi|khao soi (curry noodles)
+หมูกระทะ|mǔ gra-thá|Thai BBQ hotpot
+ไข่ดาว|khài dao|fried egg
+ไข่เจียว|khài jiao|omelette
+ผัด|phàt|stir-fry
+ทอด|thôt|deep-fry
+ต้ม|tôm|boil
+ย่าง|yâng|grill
+นึ่ง|nêung|steam
+อบ|òp|bake / roast
+หั่น|hàn|slice / chop
+ผสม|pha-sǒm|mix
+ชิม|chim|taste (try)
+สั่ง|sàng|order
+จาน|jan|plate
+ชาม|cham|bowl
+แก้ว|gâeo|glass
+ช้อน|chón|spoon
+ส้อม|sôm|fork
+ตะเกียบ|ta-gìap|chopsticks
+มีด|mêet|knife
+กระดาษทิชชู่|gra-dàt thít-chu|tissue
+น้ำปลา|nám pla|fish sauce
+ซีอิ๊ว|see-íu|soy sauce
+พริก|phrík|chilli
+กระเทียม|gra-thiam|garlic
+หัวหอม|hǔa hǒm|onion
+มะนาว|ma-nao|lime
+ผักชี|phàk chee|coriander
+ถั่ว|thùa|nuts / beans
+เต้าหู้|tâo-hû|tofu
+อาหารทะเล|a-hǎn tha-le|seafood
+มังสวิรัติ|mang-sa-wí-rát|vegetarian
+เจ|je|vegan (Thai style)
+จืด|jèut|bland
+ขม|khǒm|bitter
+มัน|man|rich / oily
+กรอบ|gròp|crispy
+นุ่ม|nûm|soft / tender
+สด|sòt|fresh
+สุก|sùk|cooked / ripe
+ดิบ|dìp|raw
+บูด|bùt|gone off
+ห่อ|hò|wrap / take away
+กินที่นี่|gin thêe-nêe|eat here
+ใส่ถุง|sài thǔng|put in a bag
+อิ่มแล้ว|ìm láeo|I'm full
+ร้านข้างทาง|rán khâng thang|street stall
+แม่ค้า|mâe-khá|vendor (woman)
+พ่อค้า|phô-khá|vendor (man)
+`.trim().split('\n').map(l => l.split('|'));
+
+const SENTENCES = `
+ถ้าฝนตก ผมจะอยู่บ้าน|thâ fǒn tòk, phǒm ja yù bân|If it rains, I'll stay home
+ผมเคยไปภูเก็ต|phǒm khoei pai phu-gèt|I've been to Phuket
+คุณเคยกินทุเรียนไหม|khun khoei gin thú-rian mǎi|Have you ever eaten durian?
+ผมยังไม่เคยไป|phǒm yang mâi khoei pai|I've never been
+ผมกำลังคิดว่าจะไปเที่ยวลาว|phǒm gam-lang khít wâ ja pai thîao lao|I'm thinking of going to Laos
+พอดีผมไม่ว่าง|pho-dee phǒm mâi wâng|Actually, I'm not free
+ไม่เป็นไรหรอก|mâi pen rai ròk|Oh, it's really nothing
+จริงเหรอ|jing rǒe|Really?
+ใช่ไหม|châi mǎi|Right? / Isn't it?
+ผมว่าน่าจะดี|phǒm wâ nâ ja dee|I think it should be good
+ช่วยพูดอีกทีได้ไหม|chûay phût èek thee dâi mǎi|Could you say that again?
+คำนี้แปลว่าอะไร|kham née plae wâ a-rai|What does this word mean?
+ภาษาไทยเรียกว่าอะไร|pha-sǎ thai rîak wâ a-rai|What's it called in Thai?
+เดี๋ยวผมโทรกลับนะ|dǐao phǒm tho glàp ná|I'll call you back in a bit
+ขอโทษที่มาสาย|khǒ-thôt thêe ma sǎi|Sorry I'm late
+รถติดมาก|rót tìt mâk|The traffic is terrible
+ใช้เวลานานเท่าไหร่|chái we-la nan thâo-rài|How long does it take?
+ประมาณครึ่งชั่วโมง|pra-man khrêung chûa-mong|About half an hour
+อยากจองโต๊ะสำหรับสี่คน|yàk jong tó sǎm-ràp sèe khon|I'd like to book a table for four
+ผมแพ้ถั่ว|phǒm pháe thùa|I'm allergic to nuts
+ไม่ใส่ผงชูรส|mâi sài phǒng-chu-rót|No MSG, please
+ห่อกลับบ้านได้ไหม|hò glàp bân dâi mǎi|Can I take it away?
+มีขนาดใหญ่กว่านี้ไหม|mee kha-nàt yài gwà née mǎi|Do you have a bigger size?
+ลองได้ไหม|long dâi mǎi|Can I try it on?
+ผมจะคิดดูก่อน|phǒm ja khít du gòn|I'll think about it first
+ผมปวดหัวตั้งแต่เมื่อวาน|phǒm pùat hǔa tâng-tàe mêua-wan|I've had a headache since yesterday
+ต้องกินยากี่เม็ด|tông gin ya gèe mét|How many tablets should I take?
+ผมรู้สึกดีขึ้นแล้ว|phǒm rú-sèuk dee khêun láeo|I feel better now
+คุณทำงานที่ไหน|khun tham-ngan thêe-nǎi|Where do you work?
+ผมเป็นพยาบาล|phǒm pen pha-ya-ban|I'm a nurse
+เขาเพิ่งแต่งงาน|khǎo phôeng tàeng-ngan|He / she just got married
+ช่วงนี้ยุ่งมาก|chûang née yûng mâk|I've been very busy lately
+ไม่ได้เจอกันนานเลย|mâi dâi joe gan nan loei|Long time no see
+คิดถึงนะ|khít-thěung ná|I miss you
+อย่าลืมนะ|yà leum ná|Don't forget, OK?
+ไม่ต้องห่วง|mâi tông hùang|Don't worry
+ตามสบาย|tam sa-bai|Make yourself comfortable
+แล้วแต่คุณ|láeo-tàe khun|It's up to you
+ผมไม่แน่ใจ|phǒm mâi nâe-jai|I'm not sure
+ผมเห็นด้วย|phǒm hěn dûay|I agree
+ผมไม่เห็นด้วย|phǒm mâi hěn dûay|I disagree
+มันขึ้นอยู่กับราคา|man khêun yù gàp ra-kha|It depends on the price
+วันเสาร์นี้ว่างไหม|wan sǎo née wâng mǎi|Are you free this Saturday?
+เจอกันกี่โมงดี|joe gan gèe mong dee|What time shall we meet?
+ผมจะไปถึงประมาณหกโมงเย็น|phǒm ja pai thěung pra-man hòk mong yen|I'll get there around 6 pm
+อากาศเย็นสบาย|a-gàt yen sa-bai|The weather is nice and cool
+เดือนหน้าผมจะกลับไอร์แลนด์|deuan nâ phǒm ja glàp ai-laen|Next month I'm going back to Ireland
+ปีใหม่ไปไหน|pee mài pai nǎi|Where are you going for New Year?
+ขอให้มีความสุขมากๆ|khǒ hâi mee khwam-sùk mâk mâk|Wishing you lots of happiness
+ยินดีด้วย|yin-dee dûay|Congratulations
+เสียใจด้วย|sǐa-jai dûay|I'm sorry for your loss
+เกิดอะไรขึ้น|gòet a-rai khêun|What happened?
+เป็นอะไรไป|pen a-rai pai|What's wrong?
+เป็นไงบ้าง|pen ngai bâng|How's it going?
+ว่าไง|wâ ngai|What's up? / What do you say?
+มีอะไรเหรอ|mee a-rai rǒe|What is it?
+ไม่มีอะไร|mâi mee a-rai|It's nothing
+ผมหมายถึงว่า|phǒm mǎi thěung wâ|What I mean is...
+หมายความว่ายังไง|mǎi khwam wâ yang-ngai|What do you mean?
+ผมคิดว่าใช่|phǒm khít wâ châi|I think so
+ผมไม่คิดอย่างนั้น|phǒm mâi khít yàng nán|I don't think so
+ใช่แล้ว|châi láeo|That's right
+ไม่ใช่เหรอ|mâi châi rǒe|Isn't it?
+ไม่เป็นไรนะ|mâi pen rai ná|It's OK, don't worry
+เดี๋ยวนะ|dǐao ná|Hold on a sec
+รอเดี๋ยว|ro dǐao|Wait a moment
+ไปกันเถอะ|pai gan thòe|Let's go
+มานี่สิ|ma nêe sì|Come here
+ช่วยหน่อยได้ไหม|chûay nòi dâi mǎi|Can you help me a bit?
+เอาไงดี|ao ngai dee|What shall we do?
+แล้วคุณล่ะ|láeo khun lâ|And you?
+ผมก็เหมือนกัน|phǒm gôr měuan gan|Me too
+ผมไม่แน่ใจเหมือนกัน|phǒm mâi nâe-jai měuan gan|I'm not sure either
+ไม่จริงหรอก|mâi jing ròk|That's not true
+ไม่เชื่อ|mâi chêua|I don't believe it
+ดีจัง|dee jang|How nice!
+เยี่ยมเลย|yîam loei|Excellent!
+แย่แล้ว|yâe láeo|Oh no!
+ใจเย็นๆ นะ|jai yen yen ná|Calm down, OK?
+ไม่ต้องรีบ|mâi tông rêep|No need to hurry
+ผมต้องไปแล้ว|phǒm tông pai láeo|I have to go now
+แล้วเจอกัน|láeo joe gan|See you later
+โชคดีนะ|chôk dee ná|Good luck
+ฝากด้วยนะ|fàk dûay ná|Please take care of it for me
+จำได้ไหม|jam dâi mǎi|Do you remember?
+ผมลืมไปแล้ว|phǒm leum pai láeo|I forgot
+ไม่เคยได้ยิน|mâi khoei dâi yin|Never heard of it
+พูดเล่นน่า|phût lên nâ|Just kidding
+พูดจริงเหรอ|phût jing rǒe|Are you serious?
+ทำอะไรอยู่|tham a-rai yù|What are you doing?
+ไปไหนมา|pai nǎi ma|Where have you been?
+กำลังไป|gam-lang pai|I'm on my way
+ถึงแล้ว|thěung láeo|I've arrived
+อีกนานไหม|èek nan mǎi|Will it be long?
+เอาเลย|ao loei|Go for it
+`.trim().split('\n').map(l => l.split('|'));
+
+const DECKS = { words: WORDS, sentences: SENTENCES };
+const WORD_CATS = [[6,'day'],[18,'month'],[40,'feeling'],[67,'work'],[115,'action'],[121,'language'],[134,'idea'],
+  [141,'the world'],[154,'money & documents'],[169,'people & family'],[181,'health'],[197,'describing people'],
+  [210,'useful little word'],[218,'position'],[229,'around town'],[244,'time'],[377,'everyday speech'],[446,'food']];
+const catOf = i => deck === 'words' ? (WORD_CATS.find(([end]) => i <= end) || [0,''])[1] : '';
+const GRADUATE = 3;            // correct answers in a row before the sound guide is hidden
+const MISS_GAP = 20;           // a missed card comes back after about this many other cards
+const STEPS = [5, 15, 40, 100, 250]; // gaps after each correct answer in a row
+const KEY = 'thai-flash-v2';
+const NEW_PER_DAY = 15;
+const EXAMPLES = {"งั้น": ["งั้นไปกันเลย", "So let's go then"], "ถ้างั้น": ["ถ้างั้นเจอกันพรุ่งนี้", "In that case, see you tomorrow"], "แล้วก็": ["ผมกินข้าว แล้วก็ไปทำงาน", "I eat, and then I go to work"], "เพราะว่า": ["ผมมาสายเพราะว่ารถติด", "I'm late because of the traffic"], "ดังนั้น": ["ฝนตก ดังนั้นเราอยู่บ้าน", "It's raining, so we're staying home"], "แต่ว่า": ["อร่อยนะ แต่ว่าเผ็ดไป", "It's tasty, but too spicy"], "หรือว่า": ["ไปวันนี้หรือว่าพรุ่งนี้", "Go today, or tomorrow?"], "คือ": ["นี่คือบ้านผม", "This is my house"], "คือว่า": ["คือว่า ผมลืมกระเป๋า", "The thing is, I forgot my bag"], "แบบว่า": ["มันแบบว่า แพงมาก", "It's like, really expensive"], "ที่จริง": ["ที่จริงผมไม่ชอบเบียร์", "Actually, I don't like beer"], "จริงๆ": ["อร่อยจริงๆ", "It's really delicious"], "อีกอย่าง": ["อีกอย่าง ร้านนั้นปิดแล้ว", "Besides, that shop is closed now"], "ว่าแต่": ["ว่าแต่ คุณกินข้าวหรือยัง", "By the way, have you eaten?"], "เช่น": ["ผมชอบผลไม้ เช่น มะม่วง", "I like fruit, such as mango"], "ยังไงก็ตาม": ["ยังไงก็ตาม ขอบคุณมาก", "Anyway, thanks a lot"], "อย่างน้อย": ["อย่างน้อยเขาก็พยายาม", "At least he tried"], "ประมาณ": ["ประมาณสิบนาที", "About ten minutes"], "แค่": ["ขอแค่นิดเดียว", "Just a little, please"], "เหมือน": ["เขาเหมือนพ่อมาก", "He looks a lot like his dad"], "เหมือนกัน": ["ผมชอบเหมือนกัน", "I like it too"], "ทั้งหมด": ["ทั้งหมดเท่าไหร่", "How much is it altogether?"], "ทุกอย่าง": ["ทุกอย่างโอเค", "Everything's OK"], "ทุกคน": ["ทุกคนมาแล้ว", "Everyone's here"], "บางที": ["บางทีเขาอาจจะไม่มา", "Maybe he won't come"], "บางคน": ["บางคนไม่ชอบทุเรียน", "Some people don't like durian"], "อีกครั้ง": ["ลองอีกครั้ง", "Try again"], "ต่อไป": ["ต่อไปจะระวัง", "From now on I'll be careful"], "หลังจากนั้น": ["หลังจากนั้นเราไปทะเล", "After that, we went to the sea"], "ตอนที่": ["ตอนที่ผมมาถึง ฝนตก", "When I arrived, it was raining"], "เมื่อ": ["เมื่อผมยังเด็ก ผมอยู่ไอร์แลนด์", "When I was a child, I lived in Ireland"], "ทีนี้": ["ทีนี้ทำยังไงดี", "Now what do we do?"], "ตรงนี้": ["วางไว้ตรงนี้", "Put it right here"], "ตรงนั้น": ["ร้านอยู่ตรงนั้น", "The shop is right there"], "ที่นี่": ["ที่นี่สวยมาก", "It's very beautiful here"], "ที่นั่น": ["ที่นั่นร้อนไหม", "Is it hot there?"], "ยังไง": ["ไปยังไง", "How do you get there?"], "ไง": ["ไง สบายดีไหม", "Hey, how are you?"], "อันไหน": ["เอาอันไหน", "Which one do you want?"], "เรื่อง": ["เรื่องนี้สำคัญ", "This matter is important"], "อะไรก็ได้": ["กินอะไรก็ได้", "I'll eat anything"], "ไม่เคย": ["ผมไม่เคยไปภูเก็ต", "I've never been to Phuket"], "เคย": ["คุณเคยไปลาวไหม", "Have you ever been to Laos?"], "กำลัง": ["ผมกำลังกินข้าว", "I'm eating right now"], "ควร": ["คุณควรพักผ่อน", "You should rest"], "น่าจะ": ["เขาน่าจะมาแล้ว", "He's probably here already"], "อยากให้": ["อยากให้คุณมาด้วย", "I want you to come too"], "พร้อม": ["พร้อมหรือยัง", "Are you ready?"], "เรียบร้อย": ["ทุกอย่างเรียบร้อย", "Everything's sorted"], "เสร็จแล้ว": ["งานเสร็จแล้ว", "The work is done"], "ตกลง": ["ตกลง เจอกันหกโมง", "OK, see you at six"], "แน่ใจ": ["แน่ใจนะ", "Are you sure?"], "ไม่แน่": ["ไม่แน่ ฝนอาจจะตก", "You never know, it might rain"], "ระวัง": ["ระวังรถ", "Watch out for cars"], "ใจเย็นๆ": ["ใจเย็นๆ ไม่ต้องรีบ", "Calm down, no need to hurry"], "ช่างมันเถอะ": ["ช่างมันเถอะ ไม่สำคัญ", "Forget it, it's not important"], "ไม่มีปัญหา": ["ไม่มีปัญหาครับ", "No problem"], "ไม่จริง": ["ไม่จริงหรอก", "That's not true"], "จำได้": ["ผมจำได้", "I remember"], "จำไม่ได้": ["ผมจำชื่อเขาไม่ได้", "I can't remember his name"], "บอก": ["บอกผมหน่อย", "Tell me"], "พูดว่า": ["เขาพูดว่าจะมา", "He said he would come"], "ได้ยิน": ["ได้ยินไหม", "Can you hear?"], "รู้จัก": ["คุณรู้จักเขาไหม", "Do you know him?"], "หมายถึง": ["หมายถึงอันนี้เหรอ", "You mean this one?"], "หมายความว่า": ["หมายความว่าไม่ได้", "It means you can't"], "เข้าใจผิด": ["ขอโทษ ผมเข้าใจผิด", "Sorry, I misunderstood"], "ลอง": ["ลองชิมดู", "Try tasting it"], "ดูเหมือน": ["ดูเหมือนฝนจะตก", "It looks like it's going to rain"], "เลย": ["ไม่ชอบเลย", "I don't like it at all"], "หน่อย": ["รอหน่อยนะ", "Wait a bit, OK?"], "นะ": ["ไปก่อนนะ", "I'm off, OK?"], "สิ": ["กินสิ", "Go on, eat"], "เถอะ": ["กลับบ้านเถอะ", "Let's go home"], "เหรอ": ["อร่อยเหรอ", "Is it tasty?"], "หรอก": ["ไม่แพงหรอก", "It's not really expensive"], "ล่ะ": ["จะไปไหนล่ะ", "So where are you going?"], "มั้ย": ["หิวมั้ย", "Are you hungry?"], "อ้อ": ["อ้อ เข้าใจแล้ว", "Oh, I see"], "เออ": ["เออ ใช่", "Yeah, right"], "เปล่า": ["เปล่า ไม่มีอะไร", "No, it's nothing"], "ไม่ใช่": ["นี่ไม่ใช่ของผม", "This isn't mine"], "ก็ได้": ["ไปก็ได้", "OK, I'll go"], "ได้เลย": ["ได้เลยครับ", "Sure thing"], "ไม่ไหว": ["เผ็ดมาก กินไม่ไหว", "Too spicy, I can't eat it"], "พอแล้ว": ["พอแล้ว อิ่มแล้ว", "That's enough, I'm full"], "พอดี": ["ขนาดพอดี", "The size is just right"], "ยังไม่": ["ยังไม่กิน", "I haven't eaten yet"], "เดี๋ยว": ["เดี๋ยวมา", "Back in a moment"], "เร็วๆ": ["มาเร็วๆ", "Come quickly"], "ช้าๆ": ["พูดช้าๆ หน่อย", "Please speak slowly"], "ด้วยกัน": ["ไปด้วยกันไหม", "Shall we go together?"], "คนเดียว": ["ผมอยู่คนเดียว", "I live alone"], "เอง": ["ผมทำเอง", "I'll do it myself"], "ของ": ["ของใคร", "Whose is it?"], "อัน": ["เอาสองอัน", "I'll take two"], "ตัว": ["แมวสองตัว", "Two cats"], "ครั้ง": ["ครั้งแรก", "The first time"], "อย่าง": ["อย่างนี้", "Like this"], "แบบ": ["แบบนี้ไม่ดี", "This kind isn't good"], "วิธี": ["วิธีนี้ง่าย", "This way is easy"], "ส่วนใหญ่": ["ส่วนใหญ่ผมกินที่บ้าน", "I mostly eat at home"], "ค่อนข้าง": ["ค่อนข้างแพง", "Rather expensive"], "นิดเดียว": ["นิดเดียวเอง", "Only a tiny bit"], "เยอะ": ["คนเยอะมาก", "So many people"], "หลาย": ["หลายครั้ง", "Many times"], "อื่น": ["มีสีอื่นไหม", "Do you have another colour?"], "ตั้งแต่": ["ตั้งแต่เช้า", "Since the morning"], "จนถึง": ["เปิดจนถึงสี่ทุ่ม", "Open until 10 pm"], "แทน": ["ดื่มชาแทนกาแฟ", "Drink tea instead of coffee"], "เพื่อ": ["ผมเรียนเพื่ออนาคต", "I study for the future"], "สำหรับ": ["อันนี้สำหรับคุณ", "This is for you"], "เกี่ยวกับ": ["เรื่องเกี่ยวกับอะไร", "What's it about?"], "ถึง": ["ถึงบ้านแล้ว", "I'm home now"], "กลับมา": ["กลับมาเร็วๆ นะ", "Come back soon"], "ออกไป": ["ออกไปข้างนอก", "Go outside"], "เข้ามา": ["เข้ามาสิ", "Come in"], "ขึ้น": ["ขึ้นรถ", "Get in the car"], "ลง": ["ลงที่นี่", "Get off here"], "ผ่าน": ["ผ่านตลาด", "Go past the market"], "เดินทาง": ["เดินทางปลอดภัยนะ", "Have a safe trip"], "เที่ยว": ["ไปเที่ยวเชียงราย", "Take a trip to Chiang Rai"], "พัก": ["พักก่อน", "Take a break"], "นอนหลับ": ["เมื่อคืนนอนหลับไหม", "Did you sleep last night?"], "คุย": ["คุยกันทีหลัง", "Let's talk later"], "เล่า": ["เล่าให้ฟังหน่อย", "Tell me about it"], "บ่น": ["อย่าบ่น", "Don't complain"], "หัวเราะ": ["เขาหัวเราะเสียงดัง", "He laughs loudly"], "ร้องไห้": ["อย่าร้องไห้", "Don't cry"], "ยิ้ม": ["ยิ้มหน่อย", "Smile a bit"], "ทะเลาะ": ["อย่าทะเลาะกัน", "Don't argue"], "ห่วง": ["ไม่ต้องห่วง", "Don't worry"], "สนใจ": ["ผมสนใจภาษาไทย", "I'm interested in Thai"], "อาหารเช้า": ["กินอาหารเช้าหรือยัง", "Have you had breakfast?"], "อาหารกลางวัน": ["ไปกินอาหารกลางวันกัน", "Let's go for lunch"], "อาหารเย็น": ["อาหารเย็นกินอะไรดี", "What shall we have for dinner?"], "ของหวาน": ["มีของหวานไหม", "Do you have dessert?"], "ของว่าง": ["ซื้อของว่างไว้กิน", "Buy some snacks to eat"], "เครื่องดื่ม": ["รับเครื่องดื่มอะไรดีคะ", "What would you like to drink?"], "น้ำเปล่า": ["ขอน้ำเปล่าแก้วหนึ่ง", "A glass of water, please"], "น้ำผลไม้": ["น้ำผลไม้สดไหม", "Is the juice fresh?"], "น้ำมะพร้าว": ["น้ำมะพร้าวเย็นๆ", "Nice cold coconut water"], "ชาเย็น": ["ชาเย็นหวานน้อย", "Thai iced tea, less sweet"], "กาแฟเย็น": ["กาแฟเย็นไม่ใส่น้ำตาล", "Iced coffee, no sugar"], "ข้าวเหนียว": ["ส้มตำกับข้าวเหนียว", "Papaya salad with sticky rice"], "ข้าวผัด": ["ข้าวผัดกุ้งหนึ่งจาน", "One plate of shrimp fried rice"], "ข้าวต้ม": ["ตอนเช้ากินข้าวต้ม", "I have rice soup in the morning"], "ข้าวมันไก่": ["ข้าวมันไก่ร้านนี้อร่อย", "This shop's chicken rice is tasty"], "ผัดกะเพรา": ["ผัดกะเพราหมูไข่ดาว", "Basil pork stir-fry with a fried egg"], "ส้มตำ": ["ส้มตำไม่เผ็ด", "Papaya salad, not spicy"], "ต้มยำ": ["ต้มยำกุ้งน้ำข้น", "Creamy tom yum with shrimp"], "แกงเขียวหวาน": ["แกงเขียวหวานไก่", "Green curry with chicken"], "ข้าวซอย": ["ข้าวซอยไก่หนึ่งชาม", "One bowl of chicken khao soi"], "หมูกระทะ": ["เย็นนี้ไปกินหมูกระทะ", "Let's have Thai BBQ tonight"], "ไข่ดาว": ["ไข่ดาวไม่สุก", "Fried egg, runny"], "ไข่เจียว": ["ข้าวไข่เจียว", "Omelette on rice"], "ผัด": ["ผัดผักรวม", "Stir-fried mixed vegetables"], "ทอด": ["ไก่ทอด", "Fried chicken"], "ต้ม": ["ต้มน้ำ", "Boil some water"], "ย่าง": ["หมูย่าง", "Grilled pork"], "นึ่ง": ["ปลานึ่งมะนาว", "Steamed fish with lime"], "อบ": ["ขนมปังอบใหม่ๆ", "Freshly baked bread"], "หั่น": ["หั่นเป็นชิ้นเล็กๆ", "Cut into small pieces"], "ผสม": ["ผสมให้เข้ากัน", "Mix it together"], "ชิม": ["ชิมหน่อยไหม", "Want a taste?"], "สั่ง": ["สั่งอาหารหรือยัง", "Have you ordered?"], "จาน": ["ขอจานเพิ่ม", "One more plate, please"], "ชาม": ["ก๋วยเตี๋ยวสองชาม", "Two bowls of noodles"], "แก้ว": ["ขอแก้วเปล่า", "An empty glass, please"], "ช้อน": ["ขอช้อนส้อม", "A spoon and fork, please"], "ส้อม": ["ไม่มีส้อม", "There's no fork"], "ตะเกียบ": ["ใช้ตะเกียบเป็นไหม", "Can you use chopsticks?"], "มีด": ["ขอมีดหน่อย", "A knife, please"], "กระดาษทิชชู่": ["ขอกระดาษทิชชู่", "Tissues, please"], "น้ำปลา": ["ใส่น้ำปลานิดหน่อย", "Add a little fish sauce"], "ซีอิ๊ว": ["ผัดซีอิ๊ว", "Stir-fried noodles with soy sauce"], "พริก": ["ไม่ใส่พริก", "No chilli"], "กระเทียม": ["กระเทียมเยอะๆ", "Lots of garlic"], "หัวหอม": ["ไม่เอาหัวหอม", "No onion"], "มะนาว": ["บีบมะนาว", "Squeeze some lime"], "ผักชี": ["ไม่ใส่ผักชี", "No coriander"], "ถั่ว": ["ใส่ถั่วไหม", "Do you add nuts?"], "เต้าหู้": ["เต้าหู้ทอด", "Fried tofu"], "อาหารทะเล": ["ชอบอาหารทะเลไหม", "Do you like seafood?"], "มังสวิรัติ": ["ผมกินมังสวิรัติ", "I'm vegetarian"], "เจ": ["มีอาหารเจไหม", "Do you have vegan food?"], "จืด": ["จืดไปหน่อย", "A bit bland"], "ขม": ["กาแฟขมมาก", "The coffee is very bitter"], "มัน": ["มันไปหน่อย", "A bit too oily"], "กรอบ": ["หมูกรอบ", "Crispy pork"], "นุ่ม": ["เนื้อนุ่มมาก", "The meat is very tender"], "สด": ["ผักสด", "Fresh vegetables"], "สุก": ["มะม่วงสุก", "Ripe mango"], "ดิบ": ["กุ้งดิบ", "Raw shrimp"], "บูด": ["ข้าวบูดแล้ว", "The rice has gone off"], "ห่อ": ["ห่อกลับบ้าน", "Take it away"], "กินที่นี่": ["กินที่นี่หรือกลับบ้าน", "Eat in or take away?"], "ใส่ถุง": ["ใส่ถุงให้หน่อย", "Put it in a bag for me"], "อิ่มแล้ว": ["อิ่มแล้ว ขอบคุณ", "I'm full, thanks"], "ร้านข้างทาง": ["อาหารร้านข้างทางถูก", "Street food is cheap"], "แม่ค้า": ["ถามแม่ค้าดู", "Ask the vendor"], "พ่อค้า": ["พ่อค้าใจดี", "The vendor is kind"]};
+
+// Storage: Claude's storage inside the Claude app, the phone's browser storage elsewhere
+const store = {
+  async get(k){
+    if (window.storage) { try { const r = await window.storage.get(k, false); return r ? r.value : null; } catch(e){ return null; } }
+    try { return window['local' + 'Storage'].getItem(k); } catch(e){ return null; }
+  },
+  async set(k, v){
+    if (window.storage) { try { await window.storage.set(k, v, false); } catch(e){} return; }
+    try { window['local' + 'Storage'].setItem(k, v); } catch(e){}
+  }
+};
+
+let data = { turn: 0, words: {}, sentences: {}, retry: { words: [], sentences: [] }, order: {} };
+let deck = 'words', cur = null, prev = null, cat = 'all', doneInfo = null;
+
+const $ = id => document.getElementById(id);
+const stat = i => data[deck][i] || (data[deck][i] = { s: 0, n: 0, due: 0 });
+
+function shuffled(n){
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function order(){
+  const n = DECKS[deck].length;
+  if (!data.order[deck] || data.order[deck].length !== n) data.order[deck] = shuffled(n);
+  return data.order[deck];
+}
+
+function today(){ const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function dayInfo(){
+  if (!data.day || data.day.date !== today()) data.day = { date: today(), words: 0, sentences: 0, extra: { words: 0, sentences: 0 } };
+  return data.day;
+}
+function newLeft(){ const d = dayInfo(); return NEW_PER_DAY + d.extra[deck] - d[deck]; }
+function inCat(i){ return deck !== 'words' || cat === 'all' || catOf(i) === cat; }
+function pick(){
+  const t = data.turn;
+  const due = [], waiting = [];
+  Object.entries(data[deck]).forEach(([k, s]) => {
+    const i = +k;
+    if (!s.n || i === prev || !inCat(i)) return;
+    (s.due <= t ? due : waiting).push(i);
+  });
+  const unseen = order().filter(i => i !== prev && inCat(i) && !(data[deck][i] && data[deck][i].n));
+  const oldest = a => a.reduce((b, i) => data[deck][i].due < data[deck][b].due ? i : b);
+  const canNew = unseen.length && newLeft() > 0;
+  if (due.length && (!canNew || Math.random() < 0.35)) return oldest(due);
+  if (canNew) return unseen[0];
+  if (due.length) return oldest(due);
+  doneInfo = { unseen: unseen.length, waiting: waiting.length ? oldest(waiting) : null };
+  return null;
+}
+
+function render(){
+  const doneMode = cur === null;
+  $('revealRow').hidden = doneMode;
+  $('gradeRow').hidden = true;
+  $('doneRow').hidden = !doneMode;
+  $('speak').hidden = doneMode;
+  $('example').classList.add('hide');
+  if (doneMode) {
+    $('thai').textContent = 'เก่งมาก';
+    $('thai').classList.remove('long');
+    $('translit').textContent = 'gèng mâk';
+    $('translit').classList.remove('hide');
+    $('english').textContent = doneInfo.unseen ? "Well done! That's today's new words." : 'Well done! Nothing due here right now.';
+    $('english').classList.remove('hide');
+    $('tag').textContent = 'Done for now'; $('tag').classList.add('solo'); $('cat').textContent = '';
+    $('more').textContent = doneInfo.unseen ? 'Learn 10 more' : 'Review anyway';
+    $('more').hidden = !doneInfo.unseen && doneInfo.waiting === null;
+    updateProgress();
+    return;
+  }
+  const [thai, sound, eng] = DECKS[deck][cur];
+  const solo = stat(cur).s >= GRADUATE;
+  $('thai').textContent = thai;
+  $('thai').classList.toggle('long', thai.length > 9);
+  $('translit').textContent = sound;
+  $('translit').classList.toggle('hide', solo);
+  $('english').textContent = eng;
+  $('english').classList.add('hide');
+  $('cat').textContent = catOf(cur);
+  const ex = deck === 'words' ? EXAMPLES[thai] : null;
+  $('exTh').textContent = ex ? ex[0] : ''; $('exEn').textContent = ex ? ex[1] : '';
+  $('tag').textContent = solo ? 'Thai only' : 'With sound guide';
+  $('tag').classList.toggle('solo', solo);
+  updateProgress();
+}
+
+function updateProgress(){
+  const idx = DECKS[deck].map((_, i) => i).filter(inCat);
+  const total = idx.length;
+  const done = idx.filter(i => data[deck][i] && data[deck][i].s >= GRADUATE).length;
+  const missed = idx.filter(i => data[deck][i] && data[deck][i].n && data[deck][i].s === 0).length;
+  const d = dayInfo();
+  $('learned').textContent = `${done} of ${total} learned`;
+  $('newtoday').textContent = `New today ${Math.min(d[deck], NEW_PER_DAY + d.extra[deck])}/${NEW_PER_DAY + d.extra[deck]}`;
+  $('toreview').textContent = missed ? `${missed} to retry` : '';
+  $('fill').style.width = (total ? done / total * 100 : 0) + '%';
+}
+
+function reveal(){
+  $('translit').classList.remove('hide');
+  $('english').classList.remove('hide');
+  if ($('exTh').textContent) $('example').classList.remove('hide');
+  $('revealRow').hidden = true;
+  $('gradeRow').hidden = false;
+  $('hit').focus({ preventScroll: true });
+}
+
+function grade(ok, well){
+  const s = stat(cur);
+  if (!s.n) dayInfo()[deck]++;
+  s.n++;
+  if (well) { s.s = Math.max(s.s, GRADUATE); s.due = data.turn + STEPS[3]; }
+  else if (ok) { s.s++; s.due = data.turn + STEPS[Math.min(s.s - 1, STEPS.length - 1)]; }
+  else    { s.s = 0; s.due = data.turn + MISS_GAP; }
+  data.turn++;
+  prev = cur;
+  store.set(KEY, JSON.stringify(data));
+  next();
+}
+
+const VOICE_LANG = 'th', VOICE_DEFAULT_LANG = 'th-TH', VOICE_RATE = 0.8, VOICE_SAMPLE = 'สวัสดีครับ', VOICE_KEY = 'thai-voice';
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|princess|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+let voicePref = null;
+function voiceList(){
+  if (!('speechSynthesis' in window)) return [];
+  const norm = l => (l || '').toLowerCase().replace('_', '-');
+  const score = v => (/premium/i.test(v.name) ? 4 : 0) + (/enhanced/i.test(v.name) ? 3 : 0) + (/neural|natural/i.test(v.name) ? 3 : 0)
+    + (/google/i.test(v.name) ? 1 : 0) + (VOICE_LANG === 'en' && norm(v.lang) === 'en-gb' ? 1 : 0);
+  return speechSynthesis.getVoices().filter(v => norm(v.lang).startsWith(VOICE_LANG) && !NOVELTY.test(v.name)).sort((a, b) => score(b) - score(a));
+}
+function currentVoice(){ const l = voiceList(); return l.find(v => v.name === voicePref) || l[0] || null; }
+function updateVoiceLabel(){
+  const b = document.getElementById('voiceBtn'); if (!b) return;
+  const v = currentVoice(); b.textContent = 'Voice: ' + (v ? v.name : 'phone default') + ' · change';
+}
+function speak(text){
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/\.\.\./g, ''));
+    u.lang = VOICE_DEFAULT_LANG; u.rate = VOICE_RATE;
+    const v = currentVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+function changeVoice(){
+  const l = voiceList();
+  if (!l.length) { document.getElementById('voiceBtn').textContent = 'No extra voices found on this phone'; return; }
+  const i = l.indexOf(currentVoice());
+  const nv = l[(i + 1) % l.length];
+  voicePref = nv.name; store.set(VOICE_KEY, nv.name);
+  updateVoiceLabel(); speak(VOICE_SAMPLE);
+}
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = updateVoiceLabel; }
+store.get(VOICE_KEY).then(n => { voicePref = n; updateVoiceLabel(); });
+
+function next(){ cur = pick(); render(); }
+
+function setDeck(d){
+  deck = d; prev = null;
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.deck === d));
+  $('catSel').hidden = d !== 'words';
+  next();
+}
+
+let resetArmed = null;
+document.getElementById('voiceBtn').addEventListener('click', changeVoice);
+$('reset').addEventListener('click', () => {
+  if (!resetArmed) {
+    $('reset').textContent = 'Tap again to reset ' + (deck === 'words' ? 'words' : 'sentences');
+    resetArmed = setTimeout(() => { resetArmed = null; $('reset').textContent = 'Reset progress'; }, 3000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null;
+  data[deck] = {}; data.retry[deck] = []; data.order[deck] = null;
+  store.set(KEY, JSON.stringify(data));
+  $('reset').textContent = 'Reset progress';
+  prev = null; next();
+});
+
+$('reveal').addEventListener('click', reveal);
+$('hit').addEventListener('click', () => grade(true));
+$('miss').addEventListener('click', () => grade(false));
+$('well').addEventListener('click', () => grade(true, true));
+$('speak').addEventListener('click', () => { if (cur !== null) speak(DECKS[deck][cur][0]); });
+$('example').addEventListener('click', () => speak($('exTh').textContent));
+$('more').addEventListener('click', () => {
+  if (doneInfo && doneInfo.unseen) { dayInfo().extra[deck] += 10; next(); }
+  else if (doneInfo && doneInfo.waiting !== null) { cur = doneInfo.waiting; render(); }
+});
+(() => {
+  const sel = $('catSel');
+  const labels = ['all', ...new Set(WORD_CATS.map(c => c[1]))];
+  labels.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l === 'all' ? 'All categories' : l[0].toUpperCase() + l.slice(1); sel.appendChild(o); });
+  sel.addEventListener('change', () => { cat = sel.value; prev = null; next(); });
+})();
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setDeck(b.dataset.deck)));
+document.addEventListener('keydown', e => {
+  if (cur !== null && !$('revealRow').hidden && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
+  else if (!$('gradeRow').hidden && e.key === 'ArrowRight') grade(true);
+  else if (!$('gradeRow').hidden && e.key === 'ArrowLeft') grade(false);
+});
+
+(async () => {
+  const saved = await store.get(KEY);
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      data = { turn: d.turn || 0, words: d.words || {}, sentences: d.sentences || {},
+               retry: { words: [], sentences: [] }, order: d.order || {}, day: d.day };
+      ['words','sentences'].forEach(k => Object.values(data[k]).forEach(x => { if (x.due === undefined) x.due = 0; }));
+    } catch(e){}
+  }
+  next();
+})();
+</script>
+</body>
+</html>
