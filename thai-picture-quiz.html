@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ทายภาพ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F3EFE5; --surface:#FFFFFF; --ink:#2E2D2B; --muted:#77736B; --line:#D9D3C5;
+  --paper:#FFFDF7; --graphite:#3A3936;
+  --good:#3E8E5E; --bad:#C0504D;
+  --thai:"Sarabun","Thonburi","Tahoma","Noto Sans Thai Looped","Leelawadee UI",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#1C1B19; --surface:#2A2825; --ink:#EEE9DF; --muted:#A8A296; --line:#3D3A35;
+    --paper:#ECE7DA; --graphite:#33322F;
+    --good:#6CC08E; --bad:#E58784;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--thai);-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
+.score{color:var(--ink)}
+.sound{background:var(--surface);border:2px solid var(--line);border-radius:999px;color:var(--ink);
+  font:700 16px var(--thai);padding:6px 14px;cursor:pointer}
+.picture{background:var(--paper);border-radius:24px;border:2px solid var(--line);aspect-ratio:1/1;max-height:46vh;
+  margin:0 auto;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.picture svg{width:86%;height:86%}
+.ink{fill:none;stroke:var(--graphite);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.ink .f{fill:var(--graphite)}
+.ghost{opacity:.33;stroke-width:1.6}
+.ink text{stroke:none;fill:var(--graphite);font-family:Georgia,serif;font-weight:700}
+.cheer{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:26px;font-weight:700;color:var(--good);
+  opacity:0;transition:opacity .2s}
+.cheer.show{opacity:1}
+.bounce{animation:bounce .5s ease}
+@keyframes bounce{40%{transform:scale(1.06)}}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:var(--surface);color:var(--ink);border:3px solid var(--line);border-radius:20px;
+  font:700 clamp(26px,8vw,36px)/1.5 var(--thai);padding:14px 6px;cursor:pointer;min-height:84px}
+.opt.right{border-color:var(--good);background:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);color:var(--bad);opacity:.45}
+.shake{animation:shake .4s ease}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+button:focus-visible{outline:3px solid var(--good);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bounce,.shake{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough1"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter>
+  <filter id="rough2"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+</svg>
+<main>
+  <div class="top">
+    <span class="score" id="score">★ 0</span>
+    <button class="sound" id="sound">เสียง: เปิด</button>
+  </div>
+  <div class="picture" id="picture"><div class="cheer" id="cheer">เก่งมาก!</div></div>
+  <div class="options" id="options"></div>
+</main>
+<script>
+const FACE = '<circle cx="100" cy="100" r="64"/>';
+const D = {
+banana:'<path d="M48 62 Q55 150 150 152 Q160 150 158 143 Q110 135 85 100 Q68 76 64 58 Z"/><path d="M48 62 L42 48 L56 46 L64 58"/><path d="M60 80 Q80 130 140 145" stroke-width="2"/>',
+orange:'<circle cx="100" cy="115" r="55"/><path d="M100 60 L100 48"/><path d="M100 52 Q115 30 140 34 Q128 54 100 52 Z"/><path d="M78 95 l2 2 M115 90 l2 2 M90 135 l2 2 M125 125 l2 2 M70 120 l2 2"/>',
+mango:'<path d="M62 125 Q52 62 108 54 Q162 50 152 112 Q142 160 98 160 Q66 158 62 125 Z"/><path d="M108 54 Q110 40 120 34"/><path d="M118 38 Q140 22 160 34 Q140 50 118 38 Z"/>',
+watermelon:'<path d="M28 85 A72 72 0 0 0 172 85 Z"/><path d="M42 88 A58 58 0 0 0 158 88"/><ellipse class="f" cx="76" cy="104" rx="3" ry="5"/><ellipse class="f" cx="100" cy="112" rx="3" ry="5"/><ellipse class="f" cx="124" cy="104" rx="3" ry="5"/><ellipse class="f" cx="88" cy="128" rx="3" ry="5"/><ellipse class="f" cx="112" cy="128" rx="3" ry="5"/>',
+grapes:'<path d="M100 64 L100 40"/><path d="M100 46 Q120 30 140 38 Q124 54 100 46 Z"/><circle cx="85" cy="78" r="15"/><circle cx="115" cy="78" r="15"/><circle cx="70" cy="104" r="15"/><circle cx="100" cy="104" r="15"/><circle cx="130" cy="104" r="15"/><circle cx="85" cy="130" r="15"/><circle cx="115" cy="130" r="15"/><circle cx="100" cy="155" r="15"/>',
+cat:'<path d="M58 92 L62 44 L92 70"/><path d="M142 92 L138 44 L108 70"/><circle cx="100" cy="112" r="50"/><circle class="f" cx="82" cy="104" r="5"/><circle class="f" cx="118" cy="104" r="5"/><path class="f" d="M94 120 L106 120 L100 127 Z"/><path d="M100 127 Q94 138 84 133 M100 127 Q106 138 116 133"/><path d="M76 122 L44 116 M76 128 L46 132 M124 122 L156 116 M124 128 L154 132"/>',
+dog:'<path d="M62 70 Q30 80 38 135 Q55 138 64 108"/><path d="M138 70 Q170 80 162 135 Q145 138 136 108"/><ellipse cx="100" cy="108" rx="40" ry="46"/><circle class="f" cx="84" cy="98" r="5"/><circle class="f" cx="116" cy="98" r="5"/><ellipse class="f" cx="100" cy="122" rx="10" ry="7"/><path d="M100 129 L100 138 M100 138 Q90 146 82 140 M100 138 Q110 146 118 140"/><path d="M96 142 Q100 156 106 142"/>',
+pig:'<path d="M58 78 L52 50 L80 62"/><path d="M142 78 L148 50 L120 62"/><circle cx="100" cy="108" r="54"/><ellipse cx="100" cy="122" rx="24" ry="16"/><ellipse class="f" cx="92" cy="122" rx="3.5" ry="5"/><ellipse class="f" cx="108" cy="122" rx="3.5" ry="5"/><circle class="f" cx="80" cy="94" r="5"/><circle class="f" cx="120" cy="94" r="5"/>',
+fish:'<path d="M38 100 Q88 48 145 100 Q88 152 38 100 Z"/><path d="M145 100 L176 72 L170 100 L176 128 Z"/><circle class="f" cx="68" cy="94" r="5"/><path d="M92 78 Q102 100 92 122"/><path d="M110 92 q6 4 0 8 M122 100 q6 4 0 8 M110 108 q6 4 0 8" stroke-width="2"/>',
+crab:'<ellipse cx="100" cy="118" rx="46" ry="30"/><path d="M84 90 L80 70 M116 90 L120 70"/><circle class="f" cx="80" cy="66" r="5"/><circle class="f" cx="120" cy="66" r="5"/><path d="M58 110 Q36 96 40 72"/><path d="M40 72 Q28 56 42 48 Q46 62 54 60 Q52 74 40 72 Z"/><path d="M142 110 Q164 96 160 72"/><path d="M160 72 Q172 56 158 48 Q154 62 146 60 Q148 74 160 72 Z"/><path d="M60 128 L36 140 M64 138 L44 156 M140 128 L164 140 M136 138 L156 156"/><path d="M88 124 Q100 132 112 124"/>',
+chicken:'<ellipse cx="108" cy="120" rx="48" ry="38"/><circle cx="68" cy="80" r="24"/><path d="M56 58 Q60 46 66 56 Q70 44 76 56 Q82 48 82 60"/><path d="M45 80 L32 86 L45 90 Z"/><path d="M52 94 q-4 12 6 12"/><circle class="f" cx="62" cy="76" r="4"/><path d="M110 108 Q130 100 140 118 Q124 132 108 124"/><path d="M155 108 Q172 92 170 82 M155 114 Q176 106 178 96"/><path d="M96 156 L92 176 M92 176 L84 180 M92 176 L98 182 M120 156 L122 176 M122 176 L114 180 M122 176 L130 180"/>',
+elephant:'<ellipse cx="115" cy="112" rx="52" ry="38"/><circle cx="64" cy="96" r="30"/><path d="M70 70 Q100 72 96 104 Q90 128 68 118"/><path d="M40 104 Q28 138 46 160 Q54 160 52 150 Q44 136 52 116"/><circle class="f" cx="56" cy="90" r="4"/><path d="M82 140 L82 170 L98 170 L98 146 M128 146 L128 170 L144 170 L144 140"/><path d="M166 104 Q178 110 174 124"/>',
+bird:'<ellipse cx="100" cy="112" rx="44" ry="32"/><circle cx="140" cy="84" r="20"/><path d="M158 82 L176 88 L158 94 Z"/><circle class="f" cx="146" cy="80" r="3.5"/><path d="M80 106 Q100 82 124 104 Q100 116 80 106 Z"/><path d="M58 106 L30 92 L36 112 L58 116"/><path d="M96 142 L92 166 M110 142 L114 166 M86 166 L98 166 M108 166 L120 166"/>',
+frog:'<ellipse cx="100" cy="122" rx="60" ry="40"/><circle cx="72" cy="80" r="18"/><circle cx="128" cy="80" r="18"/><circle class="f" cx="72" cy="80" r="7"/><circle class="f" cx="128" cy="80" r="7"/><path d="M62 120 Q100 150 138 120"/><path d="M48 150 Q30 162 24 176 L50 176 M152 150 Q170 162 176 176 L150 176"/>',
+snake:'<path d="M40 150 Q70 100 100 135 Q130 170 150 125 Q158 104 150 84"/><path d="M52 160 Q74 124 98 152 Q132 192 166 128 Q174 106 166 82"/><path d="M40 150 Q42 160 52 160"/><ellipse cx="158" cy="72" rx="17" ry="12"/><circle class="f" cx="163" cy="68" r="3"/><path d="M174 76 L186 78 M186 78 L192 73 M186 78 L192 83"/>',
+turtle:'<path d="M44 128 Q100 40 156 128 Z"/><path d="M76 98 L100 82 L124 98 L118 122 L82 122 Z"/><path d="M76 98 L58 112 M124 98 L142 112 M100 82 L100 66"/><ellipse cx="172" cy="118" rx="16" ry="12"/><circle class="f" cx="176" cy="114" r="3"/><path d="M60 128 L56 148 L74 148 L76 128 M124 128 L126 148 L144 148 L140 128"/><path d="M44 128 L30 132"/>',
+duck:'<ellipse cx="108" cy="128" rx="52" ry="32"/><circle cx="68" cy="82" r="22"/><path d="M48 80 L24 86 L48 94 Z"/><circle class="f" cx="64" cy="76" r="4"/><path d="M78 102 Q72 112 70 118"/><path d="M98 120 Q122 104 146 124 Q122 136 98 120 Z"/><path d="M160 120 L176 108 L170 128"/>',
+bee:'<ellipse cx="88" cy="74" rx="18" ry="26" transform="rotate(-20 88 74)"/><ellipse cx="118" cy="72" rx="18" ry="26" transform="rotate(20 118 72)"/><ellipse cx="100" cy="120" rx="46" ry="30"/><path d="M86 92 Q78 120 86 148 M106 90 Q98 120 106 150 M126 94 Q118 120 126 146" stroke-width="6"/><circle class="f" cx="66" cy="114" r="4"/><path d="M146 120 L160 120"/><path d="M64 98 Q56 78 46 74 M70 94 Q68 74 60 66"/>',
+house:'<path d="M50 96 L50 166 L150 166 L150 96"/><path d="M36 104 L100 44 L164 104"/><path d="M130 76 L130 52 L144 52 L144 89"/><path d="M86 166 L86 126 L114 126 L114 166"/><circle class="f" cx="108" cy="146" r="2.5"/><path d="M60 110 L80 110 L80 130 L60 130 Z M70 110 L70 130 M60 120 L80 120"/><path d="M122 110 L142 110 L142 130 L122 130 Z M132 110 L132 130 M122 120 L142 120"/>',
+car:'<path d="M26 132 L26 112 Q30 102 52 100 L70 74 L128 74 L150 100 Q172 104 174 114 L174 132 Z"/><path d="M76 80 L64 100 L96 100 L96 80 Z M104 80 L104 100 L140 100 L124 80 Z"/><circle cx="60" cy="134" r="16"/><circle cx="140" cy="134" r="16"/><circle class="f" cx="60" cy="134" r="5"/><circle class="f" cx="140" cy="134" r="5"/>',
+umbrella:'<path d="M28 102 Q100 18 172 102 Q154 90 136 102 Q118 90 100 102 Q82 90 64 102 Q46 90 28 102 Z"/><path d="M100 102 Q86 60 100 36 Q114 60 100 102"/><path d="M100 36 L100 28"/><path d="M100 102 L100 158 Q100 172 88 172 Q78 172 78 162"/>',
+pencil:'<path d="M56 148 L132 72 L152 92 L76 168 Z"/><path d="M56 148 L42 182 L76 168"/><path class="f" d="M47 170 L42 182 L54 177 Z"/><path d="M132 72 L144 60 Q150 56 156 62 L164 70 Q168 76 164 80 L152 92"/><path d="M138 66 L158 86"/><path d="M66 158 L142 82"/>',
+star:'<path d="M100 30 L118 78 L170 80 L130 112 L144 164 L100 134 L56 164 L70 112 L30 80 L82 78 Z"/>',
+flower:'<path d="M100 108 Q96 140 100 178"/><path d="M99 146 Q76 124 62 134 Q78 154 99 146 Z"/><circle cx="100" cy="42" r="15"/><circle cx="127" cy="62" r="15"/><circle cx="117" cy="94" r="15"/><circle cx="83" cy="94" r="15"/><circle cx="73" cy="62" r="15"/><circle cx="100" cy="70" r="14"/>',
+clock:'<circle cx="100" cy="104" r="62"/><circle cx="100" cy="104" r="54" stroke-width="1.5"/><path d="M100 54 L100 62 M150 104 L142 104 M100 154 L100 146 M50 104 L58 104"/><path d="M100 104 L100 70 M100 104 L124 116"/><circle class="f" cx="100" cy="104" r="4"/><path d="M70 50 L62 40 M130 50 L138 40"/>',
+book:'<path d="M100 70 Q70 54 32 62 L32 152 Q70 144 100 160 Q130 144 168 152 L168 62 Q130 54 100 70 Z"/><path d="M100 70 L100 160"/><path d="M44 80 Q68 74 88 82 M44 96 Q68 90 88 98 M44 112 Q68 106 88 114 M112 82 Q132 74 156 80 M112 98 Q132 90 156 96 M112 114 Q132 106 156 112" stroke-width="2"/>',
+chair:'<path d="M64 40 L64 112 M132 40 L132 112 M64 46 L132 46 M64 70 L132 70"/><path d="M52 112 L148 112 L148 124 L52 124 Z"/><path d="M58 124 L56 176 M142 124 L144 176 M76 124 L78 166 M124 124 L122 166"/>',
+glass:'<path d="M62 52 L138 52 L126 170 L74 170 Z"/><path d="M67 92 Q100 100 133 92"/><path d="M118 30 L104 120"/><path d="M118 30 L134 26"/><circle cx="84" cy="130" r="3"/><circle cx="108" cy="118" r="2.5"/><circle cx="96" cy="148" r="3"/>',
+spoon:'<ellipse cx="100" cy="66" rx="24" ry="34"/><path d="M94 99 Q96 140 94 174 Q100 180 106 174 Q104 140 106 99"/>',
+ball:'<circle cx="100" cy="104" r="62"/><path d="M42 84 Q100 112 158 84"/><path d="M50 140 Q100 108 150 140"/><path d="M100 42 Q76 104 100 166"/>',
+tree:'<path d="M88 176 L92 118 M110 176 L106 118 M92 128 L78 108 M106 126 L120 108"/><path d="M60 110 Q36 104 42 82 Q34 58 60 54 Q66 30 94 34 Q112 18 132 36 Q160 36 160 62 Q176 82 158 100 Q156 120 130 116 Q114 128 96 118 Q78 126 60 110 Z"/><path d="M80 176 L118 176"/>',
+sun:'<circle cx="100" cy="100" r="34"/><path d="M100 30 L100 50 M100 150 L100 170 M30 100 L50 100 M150 100 L170 100 M50 50 L64 64 M136 136 L150 150 M150 50 L136 64 M64 136 L50 150"/><path d="M86 94 q4 -4 8 0 M106 94 q4 -4 8 0 M88 110 Q100 120 112 110"/>',
+moon:'<path d="M118 36 A66 66 0 1 0 164 140 A52 52 0 1 1 118 36 Z"/><path d="M152 46 l4 10 l10 2 l-8 6 l2 10 l-8 -6 l-8 6 l2 -10 l-8 -6 l10 -2 Z" stroke-width="2"/>',
+shoes:'<path d="M30 140 L30 112 Q34 100 46 100 Q60 112 76 104 L80 92 L104 92 Q112 120 150 124 Q174 128 176 144 L176 152 L30 152 Z"/><path d="M30 140 L176 140"/><path d="M84 102 L96 108 M86 112 L100 116"/>',
+happy:FACE+'<circle class="f" cx="78" cy="86" r="6"/><circle class="f" cx="122" cy="86" r="6"/><path d="M66 112 Q100 150 134 112 Q100 122 66 112 Z"/>',
+sad:FACE+'<circle class="f" cx="78" cy="90" r="6"/><circle class="f" cx="122" cy="90" r="6"/><path d="M70 74 L86 68 M130 74 L114 68"/><path d="M72 140 Q100 116 128 140"/><path d="M78 102 Q72 116 78 122 Q84 116 78 102 Z"/>',
+angry:FACE+'<path d="M64 70 L92 84 M136 70 L108 84" stroke-width="5"/><circle class="f" cx="80" cy="96" r="6"/><circle class="f" cx="120" cy="96" r="6"/><path d="M72 140 Q100 122 128 140"/>',
+scared:FACE+'<circle cx="80" cy="88" r="12"/><circle cx="120" cy="88" r="12"/><circle class="f" cx="80" cy="88" r="4"/><circle class="f" cx="120" cy="88" r="4"/><path d="M66 64 Q80 56 92 64 M108 64 Q120 56 134 64"/><ellipse cx="100" cy="132" rx="12" ry="16"/><path d="M26 80 q-8 10 0 20 M174 80 q8 10 0 20"/>',
+sleepy:FACE+'<path d="M68 92 Q80 100 92 92 M108 92 Q120 100 132 92"/><path d="M90 130 Q100 136 110 130"/><text x="142" y="58" font-size="30">Z</text><text x="164" y="36" font-size="20">z</text>',
+hungry:'<circle cx="92" cy="100" r="62"/><circle class="f" cx="72" cy="86" r="6"/><circle class="f" cx="112" cy="86" r="6"/><path d="M62 116 Q92 146 122 116 Z"/><path d="M104 128 Q110 146 120 132"/><path d="M178 52 L178 160 M170 52 L170 72 Q170 82 178 82 Q186 82 186 72 L186 52"/>'
+};
+
+const ITEMS = [
+ ['banana','กล้วย',['กล่อง','กลอง','กลับ']],
+ ['orange','ส้ม',['สาม','สิบ','สอง']],
+ ['mango','มะม่วง',['มะนาว','มะเขือ','มะพร้าว']],
+ ['watermelon','แตงโม',['แตงกวา','แต่งตัว','แตงไทย']],
+ ['grapes','องุ่น',['อาหาร','อากาศ','อายุ']],
+ ['cat','แมว',['แมง','แม่','แมลง']],
+ ['dog','หมา',['หมู','หมอ','หมี']],
+ ['pig','หมู',['หมา','หมอ','หมี']],
+ ['fish','ปลา',['ปาก','ปู่','ปีก']],
+ ['crab','ปู',['ปู่','ปี','ปา']],
+ ['chicken','ไก่',['ไกล','ไข่','ไฟ']],
+ ['elephant','ช้าง',['ช่าง','ชาม','ชาย']],
+ ['bird','นก',['นม','น้ำ','นอน']],
+ ['frog','กบ',['กับ','กิน','กอด']],
+ ['snake','งู',['งา','งาน','ง่วง']],
+ ['turtle','เต่า',['เตา','เต้น','เตียง']],
+ ['duck','เป็ด',['เปิด','เป็น','เป้']],
+ ['bee','ผึ้ง',['ผม','ผัก','ผ้า']],
+ ['house','บ้าน',['บาน','บอล','บิน']],
+ ['car','รถ',['รก','รัก','รอ']],
+ ['umbrella','ร่ม',['รถ','รอง','รัก']],
+ ['pencil','ดินสอ',['ดอกไม้','ดนตรี','ดวงตา']],
+ ['star','ดาว',['ดำ','ดี','ดู']],
+ ['flower','ดอกไม้',['ดินสอ','ดนตรี','ดวงตา']],
+ ['clock','นาฬิกา',['นักเรียน','นางฟ้า','นาที']],
+ ['book','หนังสือ',['หน้าต่าง','หนองน้ำ','หนวดแมว']],
+ ['chair','เก้าอี้',['เกาะ','เกม','เกลือ']],
+ ['glass','แก้ว',['แกง','แก่','แกะ']],
+ ['spoon','ช้อน',['ชอบ','ชาม','ช่อง']],
+ ['ball','ลูกบอล',['ลูกโป่ง','ลูกอม','ลูกชาย']],
+ ['tree','ต้นไม้',['ตะเกียบ','ตุ๊กตา','ตลาดนัด']],
+ ['sun','ดวงอาทิตย์',['ดวงจันทร์','ดวงดาว','ดวงตา']],
+ ['moon','ดวงจันทร์',['ดวงอาทิตย์','ดวงดาว','ดวงตา']],
+ ['shoes','รองเท้า',['รอยเท้า','ร้องไห้','รถเมล์']],
+ ['happy','ดีใจ',['ดูแล','ดินสอ','ดื่มน้ำ']],
+ ['sad','เสียใจ',['เสียงดัง','เสื้อผ้า','เสือดาว']],
+ ['angry','โกรธ',['โกหก','โกน','โกดัง']],
+ ['scared','กลัว',['กล้วย','กลอง','กลับ']],
+ ['sleepy','ง่วง',['งาน','งู','ง่าย']],
+ ['hungry','หิว',['หิน','หัว','หู']]
+];
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let queue = [], round = 0, score = 0, cur = null, missedThis = false, locked = false, soundOn = true;
+
+function art(key){
+  const d = D[key];
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><g class="ink" filter="url(#rough1)">${d}</g><g class="ink ghost" filter="url(#rough2)" transform="translate(1.6 1.2)">${d}</g></svg>`;
+}
+
+function nextItem(){
+  if (!queue.length) queue = shuffle(ITEMS.map((_, i) => i));
+  return queue.shift();
+}
+
+function show(){
+  cur = nextItem(); missedThis = false; locked = false;
+  const [key, answer, others] = ITEMS[cur];
+  const pic = $('picture');
+  pic.innerHTML = art(key) + '<div class="cheer" id="cheer">เก่งมาก!</div>';
+  const box = $('options'); box.innerHTML = '';
+  shuffle([answer, ...others]).forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.lang = 'th'; b.textContent = w;
+    b.addEventListener('click', () => choose(b, w === answer));
+    box.appendChild(b);
+  });
+}
+
+function speak(text){
+  if (!soundOn || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'th-TH'; u.rate = 0.85;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('th'));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+function choose(btn, ok){
+  if (locked || btn.disabled) return;
+  if (ok) {
+    locked = true;
+    btn.classList.add('right');
+    if (!missedThis) { score++; $('score').textContent = '★ ' + score; }
+    $('cheer').classList.add('show');
+    const pic = $('picture'); pic.classList.remove('bounce'); void pic.offsetWidth; pic.classList.add('bounce');
+    speak(ITEMS[cur][1]);
+    setTimeout(show, 1600);
+  } else {
+    missedThis = true;
+    btn.disabled = true;
+    btn.classList.add('wrong', 'shake');
+    // a missed picture comes back a few rounds later
+    if (!queue.slice(0, 6).includes(cur)) queue.splice(Math.min(5, queue.length), 0, cur);
+  }
+}
+
+$('sound').addEventListener('click', () => {
+  soundOn = !soundOn;
+  $('sound').textContent = soundOn ? 'เสียง: เปิด' : 'เสียง: ปิด';
+});
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+show();
+</script>
+</body>
+</html>
