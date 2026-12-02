@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TEFL grammar</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F3F4F7; --surface:#FFFFFF; --ink:#1C2230; --muted:#5F6676; --line:#D9DCE3;
+  --accent:#C2410C; --good:#2F7D5B; --bad:#B4383F; --gold:#B7791F;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#141821; --surface:#1D2330; --ink:#E8EBF1; --muted:#9AA2B2; --line:#2E3646;
+    --accent:#F08A4B; --good:#5DBB8F; --bad:#E07A80; --gold:#E3B45C;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+  padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;flex-direction:column;gap:12px}
+main[hidden],.home[hidden]{display:none !important}
+.home{max-width:620px;margin:0 auto;min-height:100%;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+.homehead{margin-bottom:18px}
+.homehead h1{font-size:32px;margin:6px 0 0;letter-spacing:-.02em}
+.back2{color:var(--muted);text-decoration:none;font:600 15px var(--font)}
+.glbl{font:700 12px var(--font);letter-spacing:.08em;color:var(--muted);margin:22px 0 10px;text-transform:uppercase}
+.tgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:560px){.tgrid{grid-template-columns:1fr 1fr}}
+.tile{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;cursor:pointer;font-family:var(--font)}
+.tile:active{transform:scale(.985)}
+.tile b{display:block;font-size:20px;margin-bottom:4px}
+.tile .d{display:block;color:var(--muted);font-size:14px;line-height:1.35;min-height:2.7em}
+.tile .p{display:block;margin-top:12px;font-size:13px;color:var(--muted)}
+.tile .mb{display:block;height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.tile .mb i{display:block;height:100%;background:var(--accent)}
+.fx{margin:26px auto 0;display:block;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;font:600 14px var(--font);cursor:pointer}
+.topbar{display:flex;align-items:center;gap:10px}
+.homebtn{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:700 15px var(--font);cursor:pointer}
+.dtitle{font:750 19px var(--font);letter-spacing:-.01em}
+.decks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.decks button{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;
+  padding:10px 4px;font:600 14px var(--font);cursor:pointer;line-height:1.2}
+.decks .lbl{grid-column:1/-1;font:700 12px var(--font);letter-spacing:.08em;color:var(--muted);margin:6px 0 -2px}
+.opts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.opts button{background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 8px;font:600 16px var(--font);cursor:pointer}
+.opts button.right{background:var(--good);border-color:var(--good);color:#fff}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.decks button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.decksel{width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;font:700 16px var(--font)}
+.progress{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin:0}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .4s ease}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 4px;min-height:340px}
+.tag{font-size:13px;color:var(--muted);margin:0 0 16px;padding:4px 12px;border:1px solid var(--line);border-radius:999px}
+.front{font-size:clamp(30px,9vw,44px);font-weight:750;line-height:1.2;margin:0;letter-spacing:-.01em}
+.front.q{font-size:22px;font-weight:700;line-height:1.35}
+.back{font-size:19px;margin:16px 0 0;line-height:1.45}
+.back.long{text-align:left;font-size:17px}
+.example{font-size:16px;color:var(--muted);font-style:italic;margin:10px 0 0}
+.hide{display:none !important}
+.speak{margin-top:14px;display:inline-flex;gap:8px;align-items:center;background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:600 15px var(--font);cursor:pointer}
+.spell{width:100%;margin-top:18px;display:flex;gap:10px}
+.spell input{flex:1;min-width:0;font:600 22px var(--font);padding:12px 14px;border-radius:14px;border:2px solid var(--line);
+  background:var(--surface);color:var(--ink)}
+.result{font-size:20px;font-weight:700;margin:14px 0 0}
+.result.ok{color:var(--good)} .result.no{color:var(--bad)}
+footer{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px}
+.row[hidden]{display:none}
+.btn{flex:1;border:0;border-radius:16px;padding:17px 4px;font:700 16px var(--font);cursor:pointer}
+.primary{background:var(--ink);color:var(--bg)}
+.miss{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+.hit{background:var(--good);color:#fff}
+.well{background:var(--gold);color:#1C2230}
+.link{background:none;border:0;color:var(--muted);font:14px var(--font);padding:8px;cursor:pointer;align-self:center}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<div class="home" id="home">
+  <div class="homehead">
+    <a class="back2" href="./">‹ All apps</a>
+    <h1>TEFL</h1>
+  </div>
+  <div id="tiles"></div>
+  <button class="fx" id="fxBtn">Sounds: on</button>
+</div>
+<main id="deckView" hidden>
+  <header>
+    <div class="topbar"><button class="homebtn" id="homeBtn">‹ Home</button><span class="dtitle" id="deckTitle"></span></div>
+    <p class="progress"><span id="learned"></span><span id="newtoday"></span><span id="toreview"></span></p>
+    <div class="bar"><span id="fill"></span></div>
+  </header>
+
+  <section class="card" aria-live="polite">
+    <p class="tag" id="tag"></p>
+    <p class="front" id="front"></p>
+    <button class="speak" id="speak">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="speakLabel">Hear it</span>
+    </button>
+    <div class="spell hide" id="spellBox">
+      <input id="spellIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type the word">
+    </div>
+    <div class="opts hide" id="opts"></div>
+    <p class="result hide" id="result"></p>
+    <p class="back hide" id="back"></p>
+    <p class="example hide" id="example"></p>
+  </section>
+
+  <footer>
+    <div class="row" id="revealRow"><button class="btn primary" id="reveal">Show answer</button></div>
+    <div class="row" id="gradeRow" hidden>
+      <button class="btn miss" id="miss">Didn't know</button>
+      <button class="btn hit" id="hit">Knew it</button>
+      <button class="btn well" id="well">Know it well</button>
+    </div>
+    <div class="row" id="nextRow" hidden><button class="btn primary" id="next">Next</button></div>
+    <div class="row" id="doneRow" hidden><button class="btn primary" id="more">Learn 10 more</button></div>
+    <button class="link" id="voiceBtn">Voice</button>
+    <button class="link" id="reset">Reset this deck</button>
+  </footer>
+</main>
+
+<script>
+const DECKS = {"tenses": [["Present simple", "Form: subject + base verb (+s/es for he/she/it). Use: habits, routines, facts, timetables.", "She works in a hospital. The train leaves at 6. Signal words: always, usually, every day, never."], ["Present continuous", "Form: am/is/are + verb-ing. Use: actions happening now, temporary situations, fixed future plans.", "I'm studying for IELTS this month. We're meeting at 3 tomorrow. Signal words: now, at the moment, currently."], ["Present perfect", "Form: have/has + past participle. Use: past actions linked to now, experiences, unfinished time periods.", "I've lived here since 2020. Have you ever been to Japan? Signal words: since, for, already, yet, ever, never, just."], ["Present perfect continuous", "Form: have/has been + verb-ing. Use: an action that started in the past and is still continuing, or has a result now, focusing on duration.", "She's been waiting for two hours. I'm tired because I've been running. Signal words: for, since, all day, how long."], ["Past simple", "Form: past form of the verb (regular -ed or irregular). Use: finished actions at a specific time in the past.", "We moved to Galway in 2015. He didn't call yesterday. Signal words: yesterday, ago, last week, in 2010."], ["Past continuous", "Form: was/were + verb-ing. Use: an action in progress in the past, often interrupted by another action.", "I was cooking when the phone rang. At 8 pm they were watching TV. Signal words: while, when, at that time."], ["Past perfect", "Form: had + past participle. Use: an action that happened before another past action.", "When we arrived, the film had already started. Signal words: already, before, by the time, after."], ["Past perfect continuous", "Form: had been + verb-ing. Use: duration of an action up to a point in the past.", "He had been working for ten hours when he finally stopped. Signal words: for, since, how long, before."], ["Future simple (will)", "Form: will + base verb. Use: predictions, promises, offers, instant decisions.", "I think it will rain. I'll help you carry that. Signal words: tomorrow, probably, I think, soon."], ["Future continuous", "Form: will be + verb-ing. Use: an action in progress at a time in the future.", "This time next week I'll be lying on a beach. Signal words: this time tomorrow, at 5 pm tomorrow."], ["Future perfect", "Form: will have + past participle. Use: an action completed before a time in the future.", "By 2030, she will have finished her degree. Signal words: by, by the time, before."], ["Future perfect continuous", "Form: will have been + verb-ing. Use: duration of an action up to a point in the future.", "By June, I will have been teaching for five years. Signal words: by, for, by the time."], ["Going to (future)", "Form: am/is/are going to + base verb. Use: plans already decided, and predictions based on present evidence.", "I'm going to study tonight. Look at those clouds, it's going to rain."], ["Present simple vs present continuous", "Simple = routines and facts. Continuous = now or temporary. Stative verbs (know, like, believe, own) normally stay in simple.", "I usually walk to work, but today I'm taking the bus. I know the answer (not 'I am knowing')."], ["Present perfect vs past simple", "Present perfect = no specific past time, or linked to now. Past simple = finished time is stated or understood.", "I've been to Spain. (some time in my life) I went to Spain in 2019. (specific time)"], ["Past simple vs past continuous", "Past continuous sets the background; past simple is the short action that happens or interrupts.", "I was walking home when I saw an accident."], ["Stative verbs", "Verbs for states, not actions: know, believe, like, love, want, need, own, belong, seem. Usually not used in continuous forms.", "I want a coffee (not 'I am wanting'). This bag belongs to me."], ["Used to", "Form: used to + base verb. Use: past habits or states that are no longer true.", "I used to smoke, but I stopped. Did you use to live in Dublin?"], ["Be used to / get used to", "Be used to + noun/-ing = be familiar with. Get used to = become familiar with. Different from 'used to'.", "I'm used to the heat now. It took me months to get used to driving on the left."], ["Would (past habits)", "Would + base verb for repeated past actions (not states).", "When I was a child, we would visit my grandmother every Sunday."], ["Irregular past forms", "Many common verbs don't take -ed: go–went–gone, see–saw–seen, take–took–taken, write–wrote–written, buy–bought–bought.", "She has written three books. We bought a car last year."], ["Tense timeline", "A teaching tool: draw a line with past, now and future, and mark when the action happens. It helps students see the difference between tenses.", "Present perfect: an action in the past with an arrow reaching up to 'now'."]], "grammar": [["Noun", "A word for a person, place, thing or idea.", "teacher, Bangkok, table, happiness"], ["Verb", "A word for an action or state.", "run, think, be, have"], ["Adjective", "A word that describes a noun.", "a tall building, a difficult exam"], ["Adverb", "A word that describes a verb, adjective or another adverb, often ending in -ly.", "She speaks quickly. It's very hot."], ["Pronoun", "A word used instead of a noun.", "he, she, it, they, him, them, mine"], ["Preposition", "A word showing place, time or direction before a noun.", "in, on, at, under, between, during"], ["Conjunction", "A word joining words or clauses.", "and, but, because, although, so"], ["Determiner", "A word before a noun showing which or how many.", "a, the, this, some, every, many"], ["Auxiliary verb", "A helping verb used to form tenses, questions and negatives.", "be, do, have: Do you like it? She has gone."], ["Main clause vs subordinate clause", "A main clause can stand alone; a subordinate clause depends on it and starts with words like because, when, if, although.", "I stayed home (main) because it was raining (subordinate)."], ["Subject–verb agreement", "The verb must match its subject in number.", "She works. They work. The list of names is long."], ["Zero conditional", "If + present simple, present simple. Use: general truths and facts.", "If you heat water to 100°C, it boils."], ["First conditional", "If + present simple, will + verb. Use: real or likely future situations.", "If it rains, we'll stay inside."], ["Second conditional", "If + past simple, would + verb. Use: unreal or unlikely present/future situations.", "If I won the lottery, I would travel the world."], ["Third conditional", "If + past perfect, would have + past participle. Use: unreal past situations and regrets.", "If I had studied, I would have passed."], ["Mixed conditional", "Mixes time: past condition with present result, or the reverse.", "If I had taken that job, I would be rich now."], ["Unless", "Means 'if not'.", "You won't pass unless you practise. (= if you don't practise)"], ["Modal: can / could", "Ability, permission, possibility. Could is past ability or more polite.", "I can swim. Could you help me?"], ["Modal: must / have to", "Obligation. Must is often the speaker's rule; have to is an outside rule.", "I must call my mum. Nurses have to wear a uniform."], ["Modal: mustn't vs don't have to", "Mustn't = it's forbidden. Don't have to = it's not necessary.", "You mustn't smoke here. You don't have to come if you're busy."], ["Modal: should / ought to", "Advice and recommendations.", "You should see a doctor."], ["Modal: may / might", "Possibility (might is less certain). May is also formal permission.", "It might rain later. May I come in?"], ["Modals of deduction", "Must = I'm sure it's true. Can't = I'm sure it's not true. Might/may/could = possible.", "He must be tired. That can't be right."], ["Past modals", "Modal + have + past participle for past possibility, criticism or regret.", "You should have told me. She might have missed the bus."], ["Passive voice", "Form: be + past participle. Use: when the action matters more than who did it.", "The bridge was built in 1990. English is spoken here."], ["Passive in different tenses", "Change the 'be' verb for each tense.", "It is made / is being made / has been made / was made / will be made."], ["Reported speech", "Report what someone said, usually moving the tense back one step.", "'I am tired.' → She said she was tired."], ["Reported questions", "Use statement word order and if/whether for yes/no questions.", "'Where do you live?' → He asked where I lived. 'Are you OK?' → She asked if I was OK."], ["Reported commands", "Use tell/ask + object + to + verb.", "'Sit down.' → She told me to sit down."], ["Articles: a / an", "Use with singular countable nouns mentioned for the first time, or one of many. 'An' before a vowel sound.", "a car, an apple, an hour, a university"], ["Articles: the", "Use when the listener knows which one: mentioned before, unique, or specific.", "I bought a car. The car is red. The sun is hot."], ["Zero article", "No article with general plural or uncountable nouns, most countries, meals and languages.", "Dogs are loyal. I love music. She speaks Thai."], ["Countable nouns", "Things you can count: singular and plural forms; use a/an, many, few.", "a book, two books, many people"], ["Uncountable nouns", "Things you can't count: no plural; use much, little, some.", "water, advice, information, money, furniture"], ["Some / any", "Some in positive sentences and offers; any in negatives and most questions.", "I have some money. I don't have any time. Would you like some tea?"], ["Much / many / a lot of", "Many + countable, much + uncountable (mostly in questions and negatives). A lot of works with both.", "How many books? How much water? A lot of people."], ["Few / a few / little / a little", "A few/a little = some (positive). Few/little = not enough (negative).", "I have a few friends here. She has little patience."], ["Comparatives", "Short adjectives add -er; long adjectives use more. Use 'than'.", "taller than, more expensive than, better than"], ["Superlatives", "Short adjectives add -est; long ones use most. Use 'the'.", "the tallest, the most expensive, the best"], ["As ... as", "Shows two things are equal; 'not as ... as' shows a difference.", "She's as tall as her brother. Tea isn't as strong as coffee."], ["Gerund (-ing)", "After certain verbs and after prepositions.", "I enjoy swimming. She's good at drawing. Avoid eating late."], ["Infinitive (to + verb)", "After certain verbs, adjectives and to show purpose.", "I want to leave. It's easy to learn. I came here to study."], ["Verbs + gerund or infinitive with different meaning", "Stop, remember, forget and try change meaning.", "I stopped smoking (quit). I stopped to smoke (paused in order to smoke)."], ["Relative clauses: who / which / that", "Who for people, which for things, that for both (in defining clauses).", "The nurse who helped me was kind. The book that I read was long."], ["Defining vs non-defining relative clauses", "Defining = essential information, no commas. Non-defining = extra information, with commas, no 'that'.", "My brother, who lives in Dublin, is a doctor."], ["Where / whose / when", "Where for places, whose for possession, when for times.", "the town where I grew up, the man whose car was stolen"], ["Question forms", "Use auxiliary + subject + verb. Question words come first.", "Do you like it? Where does she work? Have you finished?"], ["Subject questions", "When asking about the subject, don't use do/does/did.", "Who called you? (not 'Who did call you?') What happened?"], ["Question tags", "A short question at the end to check: positive sentence → negative tag, and the reverse.", "It's hot, isn't it? You don't smoke, do you?"], ["Indirect questions", "More polite; use statement word order.", "Could you tell me where the station is? (not 'where is the station')"], ["Phrasal verbs", "Verb + particle with a new meaning; some can be separated.", "give up (quit), look after (care for), turn the TV off"], ["Collocations", "Words that naturally go together.", "make a decision, do homework, heavy rain, strong coffee"], ["Make vs do", "Make = create or produce. Do = activities, work, tasks.", "make a mistake, make money, do the dishes, do your best"], ["Prepositions of time: at / on / in", "At for times, on for days and dates, in for months, years and longer periods.", "at 6 pm, on Monday, on 5 May, in June, in 2020"], ["Prepositions of place: at / on / in", "At for points, on for surfaces, in for enclosed spaces.", "at the bus stop, on the table, in the room"], ["Wish / if only", "Wish + past simple for present regrets; wish + past perfect for past regrets.", "I wish I had more time. I wish I hadn't said that."], ["Linking words of contrast", "Although/even though + clause; despite/in spite of + noun or -ing.", "Although it rained, we went. Despite the rain, we went."], ["So vs such", "So + adjective/adverb. Such + (a) + adjective + noun.", "It was so cold. It was such a cold day."], ["Too vs enough", "Too = more than needed (negative). Enough = sufficient; goes after adjectives.", "It's too hot. He isn't old enough."], ["Causative have/get", "Have/get something done = someone else does it for you.", "I had my hair cut. She got her car repaired."], ["Word formation", "Building words with prefixes and suffixes.", "happy → unhappy → happiness; employ → employer → employee → unemployment"]], "teaching": [["What is TEFL?", "Teaching English as a Foreign Language: teaching English to people in countries where English isn't the main language. TESOL and CELTA are related qualifications.", "Teaching English to adults in Thailand is TEFL."], ["CEFR levels", "The six levels used to describe language ability: A1, A2 (basic), B1, B2 (independent), C1, C2 (proficient).", "An IELTS band 6–6.5 is roughly B2."], ["PPP lesson", "Presentation, Practice, Production: present the language, practise it in controlled tasks, then use it freely.", "Present 'used to', do a gap-fill, then students talk about their childhood."], ["TTT lesson", "Test, Teach, Test: give a task first to see what students know, teach the gaps, then test again.", "Students write about their weekend, the teacher teaches past forms they got wrong, then they write again."], ["ESA lesson", "Engage, Study, Activate: get students interested, study the language, then use it.", "A fun picture to start, a grammar focus, then a role play."], ["Task-based learning (TBL)", "Lessons built around a real task; language is taught as students need it.", "Plan a trip together, then the teacher focuses on language that came up."], ["Lesson aims", "What students will be able to do by the end of the lesson. Write them from the student's point of view.", "By the end, students will be able to describe past habits using 'used to'."], ["Lead-in", "A short warm-up activity at the start of a lesson to get students interested and introduce the topic.", "Show a photo of a busy hospital and ask what's happening."], ["Eliciting", "Getting students to give information instead of telling them. Keeps them active and shows what they know.", "Show a picture of rain and ask 'What's the weather like?' instead of saying 'rainy'."], ["Concept-checking questions (CCQs)", "Short questions to check students understand the meaning of new language. Never ask 'Do you understand?'", "'I used to smoke.' CCQ: Do I smoke now? (No.) Did I smoke in the past? (Yes.)"], ["Instruction-checking questions (ICQs)", "Questions to check students know what to do before an activity.", "'Are you working alone or in pairs?' 'How many minutes do you have?'"], ["Teacher talking time (TTT)", "How much the teacher talks. Good lessons keep it low so students talk more.", "Use gestures and short instructions instead of long explanations."], ["Student talking time (STT)", "How much students speak. Pair and group work increases it.", "Students interview each other in pairs."], ["Drilling", "Students repeat a word or sentence after the teacher to practise pronunciation. Can be choral (whole class) or individual.", "Teacher says 'I've been to Spain' and the class repeats it."], ["Back-chaining", "Drilling a long sentence by starting from the end and adding words backwards. Keeps natural stress.", "'...to Spain' → '...been to Spain' → 'I've been to Spain.'"], ["Meaning, form, pronunciation (MFP)", "The three things to teach about any new language: what it means, how it's built, how it's said.", "Present perfect: meaning (past linked to now), form (have + past participle), pronunciation (I've /aɪv/)."], ["Controlled practice", "Tightly guided exercises where students use the target language accurately.", "Gap-fills, matching, sentence transformation."], ["Freer practice", "Open activities where students use the new language more naturally.", "Discussions, role plays, writing a story."], ["Error correction", "Fixing mistakes without discouraging students. Correct accuracy work closely; let fluency activities flow and correct afterwards.", "Note errors during a discussion, then go over them at the end."], ["Recasting", "Repeating a student's sentence correctly without saying it was wrong.", "Student: 'I go yesterday.' Teacher: 'Oh, you went yesterday? Where did you go?'"], ["Self-correction and peer correction", "Giving students the chance to fix their own or each other's mistakes before the teacher does.", "'Is that right? Can anyone help?'"], ["Fluency vs accuracy", "Fluency = speaking smoothly and confidently. Accuracy = using correct language. Lessons need both.", "A debate builds fluency; a grammar exercise builds accuracy."], ["Receptive vs productive skills", "Receptive = listening and reading. Productive = speaking and writing.", "IELTS tests two of each."], ["Skimming", "Reading quickly for the general idea.", "Read the title and first lines of each paragraph to find the topic."], ["Scanning", "Reading quickly to find specific information.", "Look only for dates or names in a text."], ["Gist vs detail tasks", "Start with a gist task (general understanding) before detail tasks.", "First: 'What's the text about?' Then: answer specific questions."], ["Pre-teaching vocabulary", "Teaching a few key unknown words before a reading or listening so students can follow it.", "Teach 'drought' before a text about farming."], ["Graded language", "Simplifying your own English to the students' level.", "With beginners: 'Open your books, page 10' instead of 'If you'd like to turn to page 10'."], ["Gestures and visuals", "Using pictures, mime and gestures to show meaning without long explanations.", "Point backwards over your shoulder to show the past."], ["Pair and group work", "Students working together to increase speaking time and cooperation.", "Students compare answers in pairs before class feedback."], ["Mixed-ability classes", "Classes with students at different levels. Use extension tasks for faster students and support for weaker ones.", "Give strong students an extra challenge question."], ["Classroom management", "Organising the room, timing, seating and behaviour so learning runs smoothly.", "Change pair partners regularly and set clear time limits."], ["Monitoring", "Moving around the class during activities to listen, help and note errors.", "Walk between pairs while they speak and write down common mistakes."], ["Feedback stage", "Going over answers or performance after an activity.", "Check answers as a class, then discuss tricky ones."], ["Phonemic chart", "A chart of the sounds of English using phonetic symbols. Helps teach pronunciation.", "/θ/ as in 'think', /ð/ as in 'this'."], ["Word stress", "Which syllable is said strongest. Wrong stress can make a word hard to understand.", "PHOtograph, phoTOgraphy, photoGRAphic"], ["Sentence stress and weak forms", "Important words are stressed; small words often become weak.", "'I want to GO to the SHOP' — 'to' sounds like /tə/."], ["Connected speech", "How words link together in natural speech.", "'Did you eat?' sounds like 'Jeet?'"], ["L1 interference", "Mistakes caused by the student's first language.", "Thai speakers may drop final consonants or plural -s, since Thai doesn't mark them."], ["Authentic materials", "Real-life texts not made for learners, like menus, news or adverts.", "Use a real train timetable to practise reading times."], ["Needs analysis", "Finding out what students need English for before planning lessons.", "A nurse needs medical vocabulary; a tourist needs travel phrases."], ["Lesson plan essentials", "Aims, level, timing, stages, materials, anticipated problems and solutions.", "Anticipated problem: students confuse 'for' and 'since'. Solution: a timeline."]], "quiz": [["She ___ in a hospital since 2018.", "has worked", ["works", "worked", "is working"], "Present perfect with 'since' for something that started in the past and continues now.", "Present perfect"], ["Look at those clouds! It ___ rain.", "is going to", ["will", "rains", "is raining"], "'Going to' for a prediction based on present evidence.", "Going to (future)"], ["When I arrived, the film ___ already ___.", "had / started", ["has / started", "was / starting", "did / start"], "Past perfect for an action before another past action.", "Past perfect"], ["I ___ TV when the phone rang.", "was watching", ["watched", "have watched", "am watching"], "Past continuous for an action in progress interrupted by another.", "Past continuous"], ["Water ___ at 100°C.", "boils", ["is boiling", "boiled", "will boil"], "Present simple for scientific facts (zero conditional idea).", "Present simple"], ["If it rains tomorrow, we ___ at home.", "will stay", ["stay", "would stay", "stayed"], "First conditional: if + present, will + verb.", "First conditional"], ["If I ___ rich, I would buy a house by the sea.", "were", ["am", "will be", "had been"], "Second conditional: if + past simple (were is common for all persons).", "Second conditional"], ["If she had studied harder, she ___ the exam.", "would have passed", ["would pass", "will pass", "passed"], "Third conditional: would have + past participle.", "Third conditional"], ["I ___ to Japan three times.", "have been", ["went", "was", "am going"], "Present perfect for life experiences with no specific time.", "Present perfect"], ["We ___ to Spain last summer.", "went", ["have gone", "go", "were going"], "Past simple with a finished time ('last summer').", "Past simple"], ["By the time you arrive, I ___ dinner.", "will have cooked", ["will cook", "cook", "am cooking"], "Future perfect: completed before a future time.", "Future perfect"], ["This time tomorrow, I ___ on a plane.", "will be flying", ["will fly", "fly", "have flown"], "Future continuous: in progress at a future time.", "Future continuous"], ["He ___ for two hours when the bus finally came.", "had been waiting", ["has been waiting", "was waited", "waited"], "Past perfect continuous: duration up to a past point.", "Past perfect continuous"], ["I'm tired because I ___ all morning.", "have been running", ["ran", "am running", "had run"], "Present perfect continuous: a recent activity with a result now.", "Present perfect continuous"], ["She usually ___ to work by bus.", "goes", ["is going", "has gone", "went"], "Present simple with 'usually' for routines.", "Present simple"], ["Be quiet! The baby ___.", "is sleeping", ["sleeps", "slept", "has slept"], "Present continuous for something happening right now.", "Present continuous"], ["I ___ smoke, but I gave up years ago.", "used to", ["use to", "was used to", "am used to"], "'Used to' for a past habit that has stopped.", "Used to (past habit)"], ["I can't ___ to driving on the left.", "get used", ["use", "used", "be use"], "'Get used to' = become familiar with.", "Get used to"], ["I ___ the answer.", "know", ["am knowing", "knowing", "have knowing"], "'Know' is a stative verb and isn't used in continuous forms.", "Present simple (stative verb)"], ["The new hospital ___ next year.", "will be built", ["will build", "is building", "builds"], "Passive future: will be + past participle.", "Future simple, passive"], ["This book ___ by millions of people.", "has been read", ["has read", "is reading", "read"], "Passive present perfect: has been + past participle.", "Present perfect, passive"], ["English ___ in many countries.", "is spoken", ["speaks", "is speaking", "spoke"], "Passive present simple: is + past participle.", "Present simple, passive"], ["She said she ___ tired.", "was", ["is", "has been", "will be"], "Reported speech moves the tense back: 'I am tired' → she was tired.", "Reported speech: past simple"], ["He asked me where I ___.", "lived", ["did live", "do live", "live"], "Reported questions use statement word order and go back a tense.", "Reported question: past simple"], ["You ___ smoke in the hospital. It's not allowed.", "mustn't", ["don't have to", "needn't", "shouldn't have"], "Mustn't = prohibited.", "Modal: prohibition"], ["You ___ come to the meeting if you're busy.", "don't have to", ["mustn't", "can't", "shouldn't to"], "Don't have to = not necessary.", "Modal: no obligation"], ["You look ill. You ___ see a doctor.", "should", ["must to", "have", "ought"], "Should for advice.", "Modal: advice"], ["He's not answering. He ___ be asleep.", "must", ["can't", "should", "has to"], "Must for a strong deduction (I'm sure).", "Modal: deduction"], ["That ___ be John; he's in Ireland.", "can't", ["mustn't", "shouldn't", "doesn't have to"], "Can't for a negative deduction (I'm sure it's not true).", "Modal: negative deduction"], ["You ___ told me earlier!", "should have", ["should", "must", "would"], "Past modal for criticism: should have + past participle.", "Past modal"], ["I enjoy ___ in the sea.", "swimming", ["to swim", "swim", "swam"], "Enjoy is followed by a gerund (-ing).", "Gerund"], ["I want ___ English.", "to learn", ["learning", "learn", "learned"], "Want is followed by the infinitive.", "Infinitive"], ["She's good at ___.", "drawing", ["to draw", "draw", "drew"], "After a preposition, use the gerund.", "Gerund after a preposition"], ["I came to Thailand ___ Thai.", "to learn", ["for learn", "learning", "for learning"], "Infinitive of purpose: to + verb.", "Infinitive of purpose"], ["Remember ___ the door when you leave.", "to lock", ["locking", "lock", "locked"], "Remember to = don't forget a future task.", "Infinitive"], ["The nurse ___ helped me was very kind.", "who", ["which", "whose", "where"], "'Who' for people.", "Relative pronoun"], ["That's the town ___ I grew up.", "where", ["which", "who", "whom"], "'Where' for places.", "Relative pronoun"], ["That's the man ___ car was stolen.", "whose", ["who", "who's", "which"], "'Whose' shows possession.", "Relative pronoun"], ["I bought ___ umbrella yesterday.", "an", ["a", "the", "—"], "'An' before a vowel sound.", "Article"], ["___ sun rises in the east.", "The", ["A", "An", "—"], "'The' for something unique.", "Article"], ["She speaks ___ Thai very well.", "—", ["the", "a", "an"], "No article with languages.", "Zero article"], ["Can you give me some ___?", "advice", ["advices", "an advice", "many advice"], "Advice is uncountable.", "Uncountable noun"], ["How ___ money do you have?", "much", ["many", "few", "a few"], "Much with uncountable nouns.", "Quantifier"], ["There are ___ people here today.", "a lot of", ["much", "a little", "little"], "A lot of works with plural countable nouns.", "Quantifier"], ["This exam is ___ than the last one.", "more difficult", ["difficulter", "most difficult", "more difficulter"], "Long adjectives use 'more' for comparatives.", "Comparative"], ["It's ___ building in the city.", "the tallest", ["the most tall", "taller", "the taller"], "Short adjectives take -est for superlatives.", "Superlative"], ["___ the rain, we went for a walk.", "Despite", ["Although", "Even though", "However"], "Despite + noun.", "Linking word"], ["___ it was raining, we went for a walk.", "Although", ["Despite", "In spite of", "Because of"], "Although + a full clause.", "Linking word"], ["It was ___ a cold day that we stayed in.", "such", ["so", "too", "very"], "Such + a + adjective + noun.", "So vs such"], ["The coffee is ___ hot to drink.", "too", ["enough", "so", "such"], "Too + adjective = more than is good.", "Too vs enough"], ["He isn't old ___ to drive.", "enough", ["too", "so", "such"], "Enough comes after the adjective.", "Too vs enough"], ["It's hot today, ___ it?", "isn't", ["is", "doesn't", "wasn't"], "A positive sentence takes a negative tag.", "Question tag"], ["You don't eat meat, ___ you?", "do", ["don't", "are", "aren't"], "A negative sentence takes a positive tag.", "Question tag"], ["Could you tell me where ___?", "the station is", ["is the station", "the station is it", "is station"], "Indirect questions use statement word order.", "Indirect question"], ["Who ___ the window?", "broke", ["did break", "did broke", "breaked"], "Subject questions don't use 'did'.", "Past simple (subject question)"], ["I need to ___ a decision soon.", "make", ["do", "take", "have"], "Collocation: make a decision.", "Collocation"], ["Have you ___ your homework?", "done", ["made", "did", "make"], "Collocation: do homework.", "Collocation"], ["I'll see you ___ Monday.", "on", ["in", "at", "by"], "On for days.", "Preposition of time"], ["The meeting is ___ 3 pm.", "at", ["on", "in", "by"], "At for clock times.", "Preposition of time"], ["She was born ___ 1990.", "in", ["on", "at", "by"], "In for years.", "Preposition of time"], ["I wish I ___ more time.", "had", ["have", "would have", "will have"], "Wish + past simple for a present wish.", "Wish + past simple"], ["I wish I ___ said that.", "hadn't", ["didn't", "haven't", "wouldn't"], "Wish + past perfect for a past regret.", "Wish + past perfect"], ["I'm having my car ___ tomorrow.", "repaired", ["repair", "repairing", "to repair"], "Causative: have something + past participle.", "Causative have"], ["You won't pass ___ you practise.", "unless", ["if", "when", "because"], "Unless = if not.", "Conditional with unless"], ["If you had taken the job, you ___ rich now.", "would be", ["would have been", "will be", "are"], "Mixed conditional: past condition, present result.", "Mixed conditional"], ["He gave ___ smoking last year.", "up", ["off", "out", "in"], "Phrasal verb: give up = stop doing.", "Phrasal verb"], ["Who will look ___ the children?", "after", ["for", "at", "up"], "Phrasal verb: look after = take care of.", "Phrasal verb"], ["By 2030, she ___ here for twenty years.", "will have been working", ["will work", "works", "is working"], "Future perfect continuous for duration up to a future point.", "Future perfect continuous"], ["When we were children, we ___ swim in the river every summer.", "would", ["used", "will", "are used to"], "'Would' for repeated past actions.", "Would (past habit)"], ["Thai speakers often say 'I have two cat.' What's the likely cause?", "L1 interference", ["Lack of vocabulary", "Spelling error", "Fossilised accent"], "Thai doesn't mark plurals, so learners may drop the -s.", "Teaching"], ["What should a teacher avoid asking to check understanding?", "Do you understand?", ["Is it in the past?", "Is it finished?", "Who did it?"], "Students often say yes even when they don't understand; use CCQs instead.", "Teaching"]], "tensename": [["She works in a hospital.", "Present simple", ["Present continuous", "Past simple", "Present perfect"], "A fact or routine: base verb + s.", "Present simple"], ["They play football every Saturday.", "Present simple", ["Present continuous", "Future simple", "Past simple"], "A regular habit (\"every Saturday\").", "Present simple"], ["The train leaves at 7 tomorrow.", "Present simple", ["Present continuous", "Future simple", "Going to"], "Present simple for fixed timetables, even in the future.", "Present simple"], ["I'm studying for my exam right now.", "Present continuous", ["Present simple", "Present perfect continuous", "Past continuous"], "am/is/are + -ing for something happening now.", "Present continuous"], ["We're meeting the doctor at 3 tomorrow.", "Present continuous", ["Present simple", "Future continuous", "Future simple"], "Present continuous for a fixed future arrangement.", "Present continuous"], ["He's living with his parents this month.", "Present continuous", ["Present simple", "Present perfect", "Present perfect continuous"], "A temporary situation.", "Present continuous"], ["I've lived in Galway since 2015.", "Present perfect", ["Present perfect continuous", "Past simple", "Present simple"], "have + past participle, linked to now (\"since\").", "Present perfect"], ["Have you ever eaten durian?", "Present perfect", ["Past simple", "Present simple", "Past perfect"], "Life experience with \"ever\".", "Present perfect"], ["She's just finished her shift.", "Present perfect", ["Past simple", "Present perfect continuous", "Past perfect"], "\"Just\" with have/has + past participle.", "Present perfect"], ["They haven't arrived yet.", "Present perfect", ["Past simple", "Present continuous", "Past perfect"], "\"Yet\" in negatives: haven't + past participle.", "Present perfect"], ["I've been waiting for an hour.", "Present perfect continuous", ["Present perfect", "Past continuous", "Present continuous"], "have been + -ing: duration up to now.", "Present perfect continuous"], ["It's been raining all morning.", "Present perfect continuous", ["Present continuous", "Past perfect continuous", "Present perfect"], "has been + -ing, \"all morning\".", "Present perfect continuous"], ["Your eyes are red. Have you been crying?", "Present perfect continuous", ["Present perfect", "Past continuous", "Present continuous"], "A recent activity with a visible result now.", "Present perfect continuous"], ["We moved to Dublin in 2010.", "Past simple", ["Present perfect", "Past perfect", "Past continuous"], "A finished action at a stated past time.", "Past simple"], ["She didn't call me yesterday.", "Past simple", ["Present perfect", "Past continuous", "Past perfect"], "didn't + base verb with \"yesterday\".", "Past simple"], ["I saw him two days ago.", "Past simple", ["Present perfect", "Past perfect", "Past continuous"], "\"Ago\" goes with the past simple.", "Past simple"], ["I was cooking when the phone rang.", "Past continuous", ["Past simple", "Past perfect continuous", "Past perfect"], "was + -ing: an action in progress, interrupted.", "Past continuous"], ["At 8 pm last night, they were watching TV.", "Past continuous", ["Past simple", "Past perfect", "Present perfect continuous"], "In progress at a specific past time.", "Past continuous"], ["While she was driving, it started to snow.", "Past continuous", ["Past perfect continuous", "Past simple", "Present continuous"], "\"While\" + was/were + -ing for the background action.", "Past continuous"], ["When we arrived, the film had already started.", "Past perfect", ["Past simple", "Present perfect", "Past continuous"], "had + past participle: before another past action.", "Past perfect"], ["She had never flown before her trip to Japan.", "Past perfect", ["Past simple", "Present perfect", "Past perfect continuous"], "An experience before a point in the past.", "Past perfect"], ["By the time the ambulance came, he had stopped breathing.", "Past perfect", ["Past simple", "Past continuous", "Present perfect"], "\"By the time\" + had + past participle.", "Past perfect"], ["He had been working for ten hours when he collapsed.", "Past perfect continuous", ["Past perfect", "Past continuous", "Present perfect continuous"], "had been + -ing: duration up to a past point.", "Past perfect continuous"], ["They were tired because they had been walking all day.", "Past perfect continuous", ["Past continuous", "Past perfect", "Present perfect continuous"], "The cause of a past situation, stressing duration.", "Past perfect continuous"], ["I think it will rain later.", "Future simple (will)", ["Going to", "Present continuous", "Future continuous"], "will + verb for a prediction based on opinion.", "Future simple (will)"], ["I'll carry that bag for you.", "Future simple (will)", ["Going to", "Present simple", "Present continuous"], "will for an offer or instant decision.", "Future simple (will)"], ["Don't worry, I won't tell anyone.", "Future simple (will)", ["Going to", "Present simple", "Future continuous"], "won't for a promise.", "Future simple (will)"], ["Look at those clouds! It's going to rain.", "Going to", ["Future simple (will)", "Present continuous", "Future continuous"], "Going to for a prediction from present evidence.", "Going to"], ["I'm going to study medicine next year.", "Going to", ["Future simple (will)", "Present continuous", "Future perfect"], "Going to for a plan already decided.", "Going to"], ["This time tomorrow, I'll be lying on a beach.", "Future continuous", ["Future simple (will)", "Future perfect", "Present continuous"], "will be + -ing: in progress at a future time.", "Future continuous"], ["Don't call at 9; we'll be having dinner.", "Future continuous", ["Future simple (will)", "Present continuous", "Future perfect continuous"], "In progress at a specific future time.", "Future continuous"], ["By 2030, she will have finished her degree.", "Future perfect", ["Future continuous", "Future simple (will)", "Future perfect continuous"], "will have + past participle: completed by a future time.", "Future perfect"], ["The film will have ended by the time we get there.", "Future perfect", ["Future simple (will)", "Future continuous", "Past perfect"], "Finished before another future moment.", "Future perfect"], ["By June, I'll have been teaching for five years.", "Future perfect continuous", ["Future perfect", "Future continuous", "Present perfect continuous"], "will have been + -ing: duration up to a future point.", "Future perfect continuous"], ["Next month, they'll have been living here for a decade.", "Future perfect continuous", ["Future perfect", "Present perfect continuous", "Future continuous"], "Duration up to a point in the future.", "Future perfect continuous"], ["Water boils at 100 degrees.", "Present simple", ["Present continuous", "Future simple (will)", "Present perfect"], "A scientific fact.", "Present simple"], ["Listen! Someone is knocking on the door.", "Present continuous", ["Present simple", "Present perfect continuous", "Past continuous"], "\"Listen!\" signals something happening now.", "Present continuous"], ["How long have you been learning Thai?", "Present perfect continuous", ["Present perfect", "Present continuous", "Past continuous"], "\"How long\" + have been + -ing.", "Present perfect continuous"], ["How many countries have you visited?", "Present perfect", ["Present perfect continuous", "Past simple", "Present simple"], "Counting completed experiences up to now.", "Present perfect"], ["Did you enjoy the party last night?", "Past simple", ["Present perfect", "Past continuous", "Past perfect"], "did + base verb with \"last night\".", "Past simple"], ["We were sleeping when the earthquake hit.", "Past continuous", ["Past simple", "Past perfect", "Past perfect continuous"], "The longer background action in the past.", "Past continuous"], ["I realised I had left my keys at home.", "Past perfect", ["Past simple", "Present perfect", "Past continuous"], "The leaving happened before the realising.", "Past perfect"], ["The patient is being treated in ward 4.", "Present continuous", ["Present simple", "Present perfect", "Past continuous"], "Passive present continuous: is being + past participle.", "Present continuous"], ["The report was written last week.", "Past simple", ["Present perfect", "Past perfect", "Past continuous"], "Passive past simple: was + past participle.", "Past simple"], ["The new hospital will be built next year.", "Future simple (will)", ["Going to", "Future perfect", "Present continuous"], "Passive future: will be + past participle.", "Future simple (will)"], ["More houses have been built this year.", "Present perfect", ["Past simple", "Present perfect continuous", "Past perfect"], "Passive present perfect: have been + past participle.", "Present perfect"], ["She always forgets her keys.", "Present simple", ["Present continuous", "Present perfect", "Past simple"], "A routine with \"always\".", "Present simple"], ["He's always interrupting me!", "Present continuous", ["Present simple", "Present perfect continuous", "Past continuous"], "Continuous with \"always\" for an annoying habit.", "Present continuous"], ["I haven't seen her for ages.", "Present perfect", ["Past simple", "Present perfect continuous", "Past perfect"], "Negative + \"for ages\", linked to now.", "Present perfect"], ["They had been married for 40 years when he died.", "Past perfect", ["Past perfect continuous", "Past simple", "Present perfect"], "Tricky: \"had been\" is the past perfect of \"be\". \"Married\" is a state, not an -ing action.", "Past perfect"], ["I'll be seeing her on Friday, so I'll ask her.", "Future continuous", ["Future simple (will)", "Present continuous", "Going to"], "Future continuous for something that will happen as a matter of course.", "Future continuous"], ["By the end of the day, I'll have answered 50 emails.", "Future perfect", ["Future perfect continuous", "Future simple (will)", "Present perfect"], "Completed by a future time.", "Future perfect"]]};
+const SHORT = { academic:'Academic', paraphrase:'Paraphrases', task1:'Task 1', task2:'Task 2', spelling:'Spelling', how:'How IELTS works', tenses:'Tenses', grammar:'Grammar', teaching:'Teaching', quiz:'Tense quiz', tensename:'Name the tense' };
+const DECK_NAMES = { academic:'Academic words', paraphrase:'Paraphrases', task1:'Task 1: chart language',
+  task2:'Task 2: linking phrases', spelling:'Spelling', how:'How IELTS works', tenses:'The 12 tenses', grammar:'Grammar foundations', teaching:'Teaching skills', quiz:'Fill the gap quiz', tensename:'Name the tense' };
+const TEXT_DECKS = ['how','tenses','grammar','teaching'];
+const GRADUATE = 3, MISS_GAP = 20, STEPS = [5, 15, 40, 100, 250], NEW_PER_DAY = 15;
+const KEY = 'ielts-flash-v1';
+
+const store = {
+  async get(k){
+    if (window.storage) { try { const r = await window.storage.get(k, false); return r ? r.value : null; } catch(e){ return null; } }
+    try { return window['local' + 'Storage'].getItem(k); } catch(e){ return null; }
+  },
+  async set(k, v){
+    if (window.storage) { try { await window.storage.set(k, v, false); } catch(e){} return; }
+    try { window['local' + 'Storage'].setItem(k, v); } catch(e){}
+  }
+};
+
+let data = { turn: 0, stats: {}, order: {}, day: null };
+let deck = 'academic', cur = null, prev = null, doneInfo = null, spellChecked = false;
+const $ = id => document.getElementById(id);
+const deckStats = () => data.stats[deck] || (data.stats[deck] = {});
+const stat = i => deckStats()[i] || (deckStats()[i] = { s: 0, n: 0, due: 0 });
+const save = () => store.set(KEY, JSON.stringify(data));
+
+function today(){ const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function dayInfo(){
+  if (!data.day || data.day.date !== today()) data.day = { date: today(), count: {}, extra: {} };
+  return data.day;
+}
+function newLeft(){ const d = dayInfo(); return NEW_PER_DAY + (d.extra[deck] || 0) - (d.count[deck] || 0); }
+
+function order(){
+  const n = DECKS[deck].length;
+  if (!data.order[deck] || data.order[deck].length !== n) {
+    const a = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    data.order[deck] = a;
+  }
+  return data.order[deck];
+}
+
+function pick(){
+  const t = data.turn, st = deckStats(), due = [], waiting = [];
+  Object.entries(st).forEach(([k, s]) => { const i = +k; if (!s.n || i === prev) return; (s.due <= t ? due : waiting).push(i); });
+  const unseen = order().filter(i => i !== prev && !(st[i] && st[i].n));
+  const oldest = a => a.reduce((b, i) => st[i].due < st[b].due ? i : b);
+  const canNew = unseen.length && newLeft() > 0;
+  if (due.length && (!canNew || Math.random() < 0.35)) return oldest(due);
+  if (canNew) return unseen[0];
+  if (due.length) return oldest(due);
+  doneInfo = { unseen: unseen.length, waiting: waiting.length ? oldest(waiting) : null };
+  return null;
+}
+
+function show(el, on){ el.classList.toggle('hide', !on); }
+
+function render(){
+  const spelling = deck === 'spelling', quiz = deck === 'quiz' || deck === 'tensename', how = TEXT_DECKS.includes(deck) || quiz;
+  show($('opts'), false); quizAnswered = false;
+  ['back','example','result'].forEach(id => show($(id), false));
+  $('gradeRow').hidden = true; $('nextRow').hidden = true;
+  $('front').classList.toggle('q', how);
+  $('back').classList.toggle('long', how);
+  if (cur === null) {
+    $('tag').textContent = 'Done for now';
+    $('front').textContent = 'Well done!';
+    $('back').textContent = doneInfo.unseen ? "That's today's new cards for this deck." : 'Nothing due in this deck right now.';
+    show($('back'), true); show($('speak'), false); show($('spellBox'), false);
+    $('revealRow').hidden = true; $('doneRow').hidden = false;
+    $('more').textContent = doneInfo.unseen ? 'Learn 10 more' : 'Review anyway';
+    $('more').hidden = !doneInfo.unseen && doneInfo.waiting === null;
+    updateProgress(); return;
+  }
+  $('doneRow').hidden = true;
+  const card = DECKS[deck][cur];
+  const s = stat(cur);
+  $('tag').textContent = !s.n ? 'New' : s.s >= GRADUATE ? 'Learned' : 'Learning';
+  if (quiz) {
+    $('front').textContent = card[0];
+    show($('speak'), false); show($('spellBox'), false);
+    $('back').textContent = card[3];
+    const box = $('opts'); box.innerHTML = '';
+    [card[1], ...card[2]].sort(() => Math.random() - 0.5).forEach(o => {
+      const b = document.createElement('button'); b.textContent = o;
+      b.addEventListener('click', () => answerQuiz(b, o === card[1]));
+      box.appendChild(b);
+    });
+    show(box, true);
+    $('revealRow').hidden = true;
+  } else if (spelling) {
+    $('front').textContent = card[1];
+    $('speakLabel').textContent = 'Hear the word';
+    show($('speak'), true); show($('spellBox'), true);
+    $('spellIn').value = ''; $('spellIn').disabled = false; spellChecked = false;
+    $('reveal').textContent = 'Check';
+    $('revealRow').hidden = false;
+    speak(card[0], true);
+    setTimeout(() => { try { $('spellIn').focus({ preventScroll: true }); } catch(e){} }, 50);
+  } else {
+    $('front').textContent = card[0];
+    $('speakLabel').textContent = 'Hear it';
+    show($('speak'), !how); show($('spellBox'), false);
+    $('back').textContent = card[1];
+    $('example').textContent = card[2] || '';
+    $('reveal').textContent = 'Show answer';
+    $('revealRow').hidden = false;
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const total = DECKS[deck].length, st = deckStats(), d = dayInfo();
+  const vals = Object.values(st);
+  const done = vals.filter(s => s.s >= GRADUATE).length;
+  const missed = vals.filter(s => s.n && s.s === 0).length;
+  const cap = NEW_PER_DAY + (d.extra[deck] || 0);
+  $('learned').textContent = `${done} of ${total} learned`;
+  $('newtoday').textContent = `New today ${Math.min(d.count[deck] || 0, cap)}/${cap}`;
+  $('toreview').textContent = missed ? `${missed} to retry` : '';
+  $('fill').style.width = (done / total * 100) + '%';
+}
+
+function reveal(){
+  if (deck === 'spelling') return checkSpelling();
+  show($('back'), true);
+  if ($('example').textContent) show($('example'), true);
+  $('revealRow').hidden = true; $('gradeRow').hidden = false;
+}
+
+var quizAnswered = false;
+function answerQuiz(btn, ok){
+  if (quizAnswered) return; quizAnswered = true;
+  const card = DECKS[deck][cur];
+  $('opts').querySelectorAll('button').forEach(b => { b.disabled = true; if (b.textContent === card[1]) b.classList.add('right'); });
+  if (!ok) btn.classList.add('wrong');
+  (ok ? sfx.right : sfx.wrong)();
+  const what = card[4] && card[4] !== card[1] ? card[4] : '';
+  if (deck === 'tensename') $('result').textContent = ok ? 'Correct! ' + card[1] : 'It\u2019s the ' + card[1].replace(/^([A-Z])/, c => c.toLowerCase());
+  else $('result').textContent = ok ? 'Correct!' + (what ? ' ' + what : '') : 'Answer: ' + card[1] + (what ? ' (' + what + ')' : '');
+  $('result').className = 'result ' + (ok ? 'ok' : 'no');
+  show($('back'), true);
+  $('nextRow').hidden = false;
+  $('next').onclick = () => grade(ok);
+  $('next').focus({ preventScroll: true });
+}
+
+function checkSpelling(){
+  if (spellChecked) return;
+  const word = DECKS.spelling[cur][0];
+  const typed = $('spellIn').value.trim();
+  if (!typed) { $('spellIn').focus(); return; }
+  spellChecked = true;
+  const card = DECKS.spelling[cur];
+  const ok = [card[0], card[2]].filter(Boolean).some(v => typed.toLowerCase() === v.toLowerCase());
+  $('spellIn').disabled = true;
+  $('result').textContent = (ok ? 'Correct: ' : 'Correct spelling: ') + word + (card[2] ? ' (US: ' + card[2] + ')' : '');
+  $('result').className = 'result ' + (ok ? 'ok' : 'no');
+  (ok ? sfx.right : sfx.wrong)();
+  $('revealRow').hidden = true; $('nextRow').hidden = false;
+  $('next').onclick = () => grade(ok);
+  $('next').focus({ preventScroll: true });
+}
+
+function grade(ok, well){
+  const s = stat(cur);
+  if (!s.n) { const d = dayInfo(); d.count[deck] = (d.count[deck] || 0) + 1; }
+  const firstTry = !s.n, wasLearned = s.s >= GRADUATE;
+  s.n++;
+  // Know it well: learned, and out of the way for a long time.
+  // Knew it first time: learned, back only for a rare check.
+  // Missed: back after about 10 cards until known twice in a row.
+  if (well) { s.s = GRADUATE; s.due = data.turn + 1000; }
+  else if (ok && (firstTry || wasLearned || s.s >= 1)) { s.s = GRADUATE; s.due = data.turn + (wasLearned ? 400 : 150); }
+  else if (ok) { s.s = 1; s.due = data.turn + 10; }
+  else { s.s = 0; s.due = data.turn + 10; }
+  data.turn++; prev = cur; save(); next();
+}
+
+function next(){ cur = pick(); render(); }
+
+const VOICE_LANG = 'en', VOICE_DEFAULT_LANG = 'en-GB', VOICE_RATE = 0.9, VOICE_SAMPLE = 'Hello, this is the voice you will hear.', VOICE_KEY = 'ielts-voice';
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|princess|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+let voicePref = null;
+function voiceList(){
+  if (!('speechSynthesis' in window)) return [];
+  const norm = l => (l || '').toLowerCase().replace('_', '-');
+  const score = v => (/premium/i.test(v.name) ? 4 : 0) + (/enhanced/i.test(v.name) ? 3 : 0) + (/neural|natural/i.test(v.name) ? 3 : 0)
+    + (/google/i.test(v.name) ? 1 : 0) + (VOICE_LANG === 'en' && norm(v.lang) === 'en-gb' ? 1 : 0);
+  return speechSynthesis.getVoices().filter(v => norm(v.lang).startsWith(VOICE_LANG) && !NOVELTY.test(v.name)).sort((a, b) => score(b) - score(a));
+}
+function currentVoice(){ const l = voiceList(); return l.find(v => v.name === voicePref) || l[0] || null; }
+function updateVoiceLabel(){
+  const b = document.getElementById('voiceBtn'); if (!b) return;
+  const v = currentVoice(); b.textContent = 'Voice: ' + (v ? v.name : 'phone default') + ' · change';
+}
+function speak(text, auto){
+  if (!('speechSynthesis' in window)) return;
+  const say = () => {
+    try {
+      const u = new SpeechSynthesisUtterance(String(text).replace(/\.\.\./g, ''));
+      u.lang = VOICE_DEFAULT_LANG; u.rate = VOICE_RATE;
+      const v = currentVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+      u.onstart = () => { u._started = true; };
+      speechSynthesis.speak(u);
+      return u;
+    } catch(e){ return null; }
+  };
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch(e){}
+  const u = say();
+  if (auto) {
+    // some browsers drop speech fired the moment a card appears: try again if it never started
+    setTimeout(() => { if (u && !u._started && !speechSynthesis.speaking) { try { speechSynthesis.cancel(); } catch(e){} say(); } }, 450);
+  }
+}
+function changeVoice(){
+  const l = voiceList();
+  if (!l.length) { document.getElementById('voiceBtn').textContent = 'No extra voices found on this phone'; return; }
+  const i = l.indexOf(currentVoice());
+  const nv = l[(i + 1) % l.length];
+  voicePref = nv.name; store.set(VOICE_KEY, nv.name);
+  updateVoiceLabel(); speak(VOICE_SAMPLE);
+}
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = updateVoiceLabel; }
+store.get(VOICE_KEY).then(n => { voicePref = n; updateVoiceLabel(); });
+
+// controls
+const GROUPS = [["Tenses", ["tenses", "tensename", "quiz"]], ["Grammar", ["grammar"]], ["Teaching", ["teaching"]]];
+const DESC = { academic:'Common academic words with meanings and examples', paraphrase:'Simple words and their IELTS synonyms',
+  task1:'Phrases for describing graphs and charts', task2:'Linking phrases for essays', spelling:'Hear the word, type it',
+  how:'Format, timing, scoring and strategies', tenses:'All 12 tenses: form, use and signal words',
+  grammar:'Conditionals, modals, passive, articles and more', teaching:'Core TEFL methods for the classroom',
+  quiz:'Pick the right verb form for the gap', tensename:'Read a sentence, pick which tense it is' };
+function learnedCount(k){ const st = data.stats[k] || {}; return Object.values(st).filter(s => s.s >= GRADUATE).length; }
+function renderHome(){
+  const t = $('tiles'); t.innerHTML = '';
+  GROUPS.forEach(([label, keys]) => {
+    if (label) { const l = document.createElement('div'); l.className = 'glbl'; l.textContent = label; t.appendChild(l); }
+    const g = document.createElement('div'); g.className = 'tgrid';
+    keys.forEach(k => {
+      const n = DECKS[k].length, done = learnedCount(k);
+      const b = document.createElement('button'); b.className = 'tile';
+      b.innerHTML = `<b></b><span class="d"></span><span class="p">${done} of ${n} learned</span><span class="mb"><i style="width:${n ? done / n * 100 : 0}%"></i></span>`;
+      b.querySelector('b').textContent = DECK_NAMES[k]; b.querySelector('.d').textContent = DESC[k] || '';
+      b.addEventListener('click', () => { location.hash = k; });
+      g.appendChild(b);
+    });
+    t.appendChild(g);
+  });
+}
+function route(){
+  const k = decodeURIComponent(location.hash.slice(1));
+  if (DECKS[k]) {
+    deck = k; prev = null;
+    $('deckTitle').textContent = DECK_NAMES[k];
+    $('home').hidden = true; $('deckView').hidden = false;
+    window.scrollTo(0, 0);
+    next();
+  } else {
+    try { speechSynthesis.cancel(); } catch(e){}
+    $('deckView').hidden = true; $('home').hidden = false;
+    renderHome();
+  }
+}
+window.addEventListener('hashchange', route);
+$('homeBtn').addEventListener('click', () => { if (location.hash) history.back(); route(); if (location.hash) location.hash = ''; });
+
+// sound effects
+let fxOn = true, actx = null;
+try { fxOn = window['local' + 'Storage'].getItem('fx') !== 'off'; } catch(e){}
+function tone(freq, dur, type, vol, delay){
+  if (!fxOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime + (delay || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch(e){}
+}
+const sfx = {
+  tap: () => tone(900, 0.05, 'triangle', 0.08),
+  right: () => { tone(660, 0.14, 'sine', 0.16); tone(990, 0.22, 'sine', 0.16, 0.11); },
+  wrong: () => { tone(220, 0.22, 'square', 0.06); tone(180, 0.28, 'square', 0.06, 0.12); }
+};
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.matches('#hit,#well,#miss,.opts button')) return;
+  sfx.tap();
+});
+$('hit').addEventListener('pointerdown', () => sfx.right());
+$('well').addEventListener('pointerdown', () => sfx.right());
+$('miss').addEventListener('pointerdown', () => sfx.wrong());
+function updateFx(){ $('fxBtn').textContent = 'Sounds: ' + (fxOn ? 'on' : 'off'); }
+$('fxBtn').addEventListener('click', () => { fxOn = !fxOn; try { window['local' + 'Storage'].setItem('fx', fxOn ? 'on' : 'off'); } catch(e){} updateFx(); if (fxOn) sfx.tap(); });
+updateFx();
+$('reveal').addEventListener('click', reveal);
+$('hit').addEventListener('click', () => grade(true));
+$('miss').addEventListener('click', () => grade(false));
+$('well').addEventListener('click', () => grade(true, true));
+$('speak').addEventListener('click', () => { if (cur !== null) speak(DECKS[deck][cur][0]); });
+$('spellIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkSpelling(); } });
+$('more').addEventListener('click', () => {
+  if (doneInfo && doneInfo.unseen) { const d = dayInfo(); d.extra[deck] = (d.extra[deck] || 0) + 10; next(); }
+  else if (doneInfo && doneInfo.waiting !== null) { cur = doneInfo.waiting; render(); }
+});
+let armed = null;
+document.getElementById('voiceBtn').addEventListener('click', changeVoice);
+$('reset').addEventListener('click', () => {
+  if (!armed) { $('reset').textContent = 'Tap again to reset this deck'; armed = setTimeout(() => { armed = null; $('reset').textContent = 'Reset this deck'; }, 3000); return; }
+  clearTimeout(armed); armed = null; $('reset').textContent = 'Reset this deck';
+  data.stats[deck] = {}; data.order[deck] = null; save(); prev = null; next();
+});
+
+(async () => {
+  const saved = await store.get(KEY);
+  if (saved) { try { const d = JSON.parse(saved); data = { turn: d.turn || 0, stats: d.stats || {}, order: d.order || {}, day: d.day || null }; } catch(e){} 
+  if (DECKS.spelling && data.spellVersion !== 2) { data.stats.spelling = {}; data.order.spelling = null; if (data.day && data.day.count) data.day.count.spelling = 0; data.spellVersion = 2; save(); }}
+  route();
+})();
+</script>
+</body>
+</html>
