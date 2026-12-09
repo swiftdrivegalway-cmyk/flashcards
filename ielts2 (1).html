@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>IELTS practice</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F3F4F7; --surface:#FFFFFF; --ink:#1C2230; --muted:#5F6676; --line:#D9DCE3;
+  --accent:#C2410C; --good:#2F7D5B; --bad:#B4383F; --gold:#B7791F; --chart:#2563A8; --chart2:#C2410C;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#141821; --surface:#1D2330; --ink:#E8EBF1; --muted:#9AA2B2; --line:#2E3646;
+    --accent:#F08A4B; --good:#5DBB8F; --bad:#E07A80; --gold:#E3B45C; --chart:#7EB3F0; --chart2:#F08A4B;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+.wrap{max-width:620px;margin:0 auto;min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.back2{color:var(--muted);text-decoration:none;font:600 15px var(--font)}
+h1{font-size:32px;margin:6px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px}
+.levels button{border:0;background:none;color:var(--ink);border-radius:12px;padding:10px 4px;font:700 15px var(--font);cursor:pointer;line-height:1.2}
+.levels button small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.levels button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.levels button[aria-pressed="true"] small{color:var(--bg);opacity:.75}
+.glbl{font:700 12px var(--font);letter-spacing:.08em;color:var(--muted);margin:22px 0 10px;text-transform:uppercase}
+.tgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:560px){.tgrid{grid-template-columns:1fr 1fr}}
+.tile{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:16px 18px;cursor:pointer;font-family:var(--font)}
+.tile:active{transform:scale(.985)}
+.tile b{display:block;font-size:19px;margin-bottom:4px}
+.tile .d{display:block;color:var(--muted);font-size:14px;line-height:1.35}
+.tile .p{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
+.foot{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:26px}
+.pill{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;font:600 14px var(--font);cursor:pointer}
+.topbar{display:flex;align-items:center;gap:10px}
+.homebtn{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:700 15px var(--font);cursor:pointer}
+.dtitle{font:750 18px var(--font);flex:1}
+.count{font:700 15px var(--font);color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
+.timer{height:4px;background:transparent;border-radius:2px;overflow:hidden;margin-top:6px}
+.timer span{display:block;height:100%;width:100%;background:var(--gold)}
+.qarea{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+.ask{font:600 14px var(--font);color:var(--muted);text-align:center;margin:0 0 10px}
+.prompt{font-size:clamp(26px,7.5vw,38px);font-weight:750;text-align:center;line-height:1.25;margin:0;letter-spacing:-.01em}
+.prompt.s{font-size:21px;font-weight:650;line-height:1.4}
+.prompt .gap{display:inline-block;min-width:80px;border-bottom:3px solid var(--accent);margin:0 4px}
+.prompt u{text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:4px}
+.hint{text-align:center;color:var(--muted);font-size:16px;margin:8px 0 0}
+.speak{align-self:center;margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:600 15px var(--font);cursor:pointer}
+.chart{width:100%;max-width:440px;align-self:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:12px}
+.chart svg{width:100%;height:auto;display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.opts.col{grid-template-columns:1fr}
+.opts button{background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 10px;font:600 17px var(--font);cursor:pointer;line-height:1.3;min-height:56px}
+.opts.col button{text-align:left;font-size:16px;padding:13px 14px}
+.opts button.right{background:var(--good);border-color:var(--good);color:#fff}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.opts button:disabled{cursor:default}
+.typebox{display:flex;margin-top:20px}
+.typebox input{flex:1;min-width:0;font:600 22px var(--font);padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.fb{margin-top:16px;text-align:center}
+.fb .r{font:750 20px var(--font);margin:0}
+.fb .r.ok{color:var(--good)} .fb .r.no{color:var(--bad)}
+.fb .x{color:var(--muted);margin:8px 0 0;font-size:16px;line-height:1.45}
+.btn{width:100%;border:0;border-radius:16px;padding:17px 4px;font:700 17px var(--font);cursor:pointer;background:var(--ink);color:var(--bg)}
+.end{text-align:center}
+.big{font-size:64px;font-weight:800;margin:10px 0 0;letter-spacing:-.03em}
+.mist{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin:18px 0}
+.mist div{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+.mist div:last-child{border-bottom:0}
+.mist b{color:var(--good)}
+.row2{display:flex;gap:10px;margin-top:8px}
+.row2 .btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="home">
+  <a class="back2" href="./">‹ All apps</a>
+  <h1>IELTS</h1>
+  <p class="sub">Rounds of 10. Pick a level, then a skill.</p>
+  <div class="levels" id="levels"></div>
+  <div id="tiles"></div>
+  <div class="foot">
+    <button class="pill" id="fxBtn">Sounds: on</button>
+    <button class="pill" id="voiceBtn">Voice</button>
+  </div>
+</div>
+
+<div class="wrap" id="play" hidden>
+  <div class="topbar"><button class="homebtn" id="homeBtn">‹ Home</button><span class="dtitle" id="exTitle"></span><span class="count" id="count"></span></div>
+  <div class="bar"><span id="fill"></span></div>
+  <div class="timer" id="timerWrap" hidden><span id="timerBar"></span></div>
+  <div class="qarea">
+    <p class="ask" id="ask"></p>
+    <div class="chart" id="chart" hidden></div>
+    <p class="prompt" id="prompt"></p>
+    <p class="hint" id="hint" hidden></p>
+    <button class="speak" id="speak" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Hear it
+    </button>
+    <div class="opts" id="opts"></div>
+    <div class="typebox" id="typebox" hidden><input id="typeIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"></div>
+    <div class="fb" id="fb" hidden><p class="r" id="fbR"></p><p class="x" id="fbX"></p></div>
+  </div>
+  <button class="btn" id="mainBtn">Check</button>
+</div>
+
+<div class="wrap" id="done" hidden>
+  <div class="topbar"><button class="homebtn" id="homeBtn2">‹ Home</button><span class="dtitle" id="doneTitle"></span></div>
+  <div class="end">
+    <p class="big" id="score"></p>
+    <p class="sub" id="scoreMsg"></p>
+  </div>
+  <div class="mist" id="mist"></div>
+  <div class="row2"><button class="btn alt" id="againHome">Home</button><button class="btn" id="again">Play again</button></div>
+</div>
+
+<script>
+const DATA = {"academic": [["significant", "large or important enough to notice", "There was a significant rise in prices."], ["decline", "to become smaller or worse", "Car sales declined in 2020."], ["factor", "one of the things that cause a result", "Cost is a key factor in the decision."], ["approach", "a way of dealing with something", "We need a new approach to traffic."], ["assess", "to judge or measure", "Teachers assess students every term."], ["benefit", "an advantage", "Exercise has many health benefits."], ["consequence", "a result, often a bad one", "Pollution has serious consequences."], ["contribute", "to help cause something", "A good diet contributes to health."], ["crucial", "extremely important", "Sleep is crucial for learning."], ["demonstrate", "to show clearly", "The study demonstrates a clear link."], ["distinct", "clearly different", "There are three distinct groups."], ["emphasise", "to give special importance to", "The report emphasises safety."], ["establish", "to start or set up", "The company was established in 1990."], ["evident", "clear and easy to see", "It is evident that costs are rising."], ["evaluate", "to judge the value of", "We must evaluate both options."], ["expand", "to get bigger", "The city expanded rapidly."], ["fundamental", "basic and very important", "Education is a fundamental right."], ["generate", "to produce", "Tourism generates jobs."], ["impact", "a strong effect", "Technology has a huge impact on work."], ["implement", "to put a plan into action", "The government implemented new rules."], ["indicate", "to show or suggest", "The data indicates a downward trend."], ["issue", "a problem or topic", "Housing is a major issue."], ["maintain", "to keep at the same level", "It is important to maintain a healthy weight."], ["majority", "more than half", "The majority of people agreed."], ["minority", "less than half", "Only a minority use public transport."], ["obtain", "to get", "Students must obtain a visa."], ["occur", "to happen", "Accidents often occur at night."], ["outcome", "a result", "The outcome was positive."], ["perspective", "a point of view", "From a business perspective, it makes sense."], ["policy", "a plan of action by a government or company", "The new policy reduces waste."], ["potential", "possible in the future", "There are potential risks."], ["predict", "to say what will happen", "Experts predict further growth."], ["proportion", "a part compared with the whole", "A large proportion of students work."], ["pursue", "to try to achieve", "Many people pursue higher education."], ["range", "a set of different things", "A wide range of options is available."], ["rapid", "very fast", "There was rapid growth in the 1990s."], ["reduce", "to make smaller", "We should reduce plastic use."], ["rely on", "to depend on", "Many people rely on cars."], ["resource", "something useful, like money or water", "Water is a precious resource."], ["restrict", "to limit", "The law restricts smoking in public places."], ["role", "a function or position", "Parents play a key role."], ["sector", "a part of the economy", "The tourism sector grew."], ["shift", "a change", "There has been a shift towards online shopping."], ["substantial", "large in amount", "They received a substantial grant."], ["sufficient", "enough", "There is not sufficient evidence."], ["sustainable", "able to continue without harming the environment", "We need sustainable energy."], ["tend to", "to usually do something", "Older people tend to read newspapers."], ["trend", "a general direction of change", "There is a trend towards remote work."], ["undergo", "to experience a change", "The city underwent major changes."], ["valid", "reasonable and acceptable", "That is a valid point."], ["vary", "to be different", "Prices vary from shop to shop."], ["widespread", "happening in many places", "Mobile phone use is widespread."], ["acquire", "to gain or get", "Children acquire language quickly."], ["adequate", "good enough", "Many homes lack adequate heating."], ["alternative", "another option", "Cycling is an alternative to driving."], ["anticipate", "to expect", "We anticipate high demand."], ["challenge", "a difficult task", "Climate change is a global challenge."], ["comprise", "to consist of", "The test comprises four parts."], ["controversial", "causing disagreement", "It is a controversial topic."], ["decade", "a period of ten years", "Prices doubled over the decade."], ["ubiquitous", "found everywhere", "Smartphones have become ubiquitous in modern life."], ["mitigate", "to make something less harmful or severe", "Planting trees can mitigate the effects of flooding."], ["exacerbate", "to make a problem worse", "Cutting staff will only exacerbate waiting times."], ["proliferate", "to increase rapidly in number", "Fast-food outlets have proliferated in city centres."], ["scrutinise", "to examine very carefully", "Researchers scrutinised the data for errors."], ["ambiguous", "having more than one possible meaning", "The wording of the law is ambiguous."], ["pragmatic", "dealing with things in a practical way", "We need a pragmatic solution, not an ideal one."], ["detrimental", "causing harm or damage", "Lack of sleep is detrimental to health."], ["unprecedented", "never having happened before", "The city saw unprecedented growth in the 1990s."], ["inherent", "existing as a natural, permanent part", "There are risks inherent in any surgery."], ["plausible", "seeming reasonable or likely", "It is a plausible explanation for the decline."], ["discrepancy", "a difference between things that should match", "There was a discrepancy between the two reports."], ["alleviate", "to make pain or a problem less severe", "The new road should alleviate congestion."], ["advocate", "to publicly support an idea", "Many doctors advocate a plant-based diet."], ["curtail", "to reduce or limit", "The council curtailed spending on parks."], ["intrinsic", "belonging naturally to something", "Music has intrinsic value beyond money."], ["empirical", "based on observation or experiment", "There is little empirical evidence for the claim."], ["paradigm", "a typical model or pattern of thinking", "The internet created a new paradigm for shopping."], ["disparity", "a large, unfair difference", "There is a wide disparity between rich and poor regions."], ["deteriorate", "to become worse", "Air quality deteriorated over the decade."], ["substantiate", "to provide evidence to support a claim", "The author fails to substantiate her argument."], ["undermine", "to weaken gradually", "Constant criticism can undermine confidence."], ["viable", "able to work successfully", "Solar power is now a viable alternative."], ["comprehensive", "including everything; complete", "The report gives a comprehensive overview."], ["contentious", "causing disagreement", "Immigration remains a contentious issue."], ["incentive", "something that encourages action", "Tax breaks give companies an incentive to invest."], ["stringent", "very strict", "The country has stringent food safety laws."], ["prevalent", "common at a particular time or place", "Obesity is more prevalent in urban areas."], ["negligible", "so small it is not important", "The difference in cost is negligible."], ["conducive", "making something likely to happen", "A quiet room is conducive to study."], ["diminish", "to become or make smaller", "The pain diminished over time."], ["facilitate", "to make an action easier", "Technology can facilitate learning."], ["hinder", "to make progress difficult", "Poor transport links hinder economic growth."], ["inevitable", "certain to happen", "Some job losses are inevitable."], ["coherent", "logical and clearly connected", "She presented a coherent argument."], ["infrastructure", "basic systems like roads and power", "The government invested in infrastructure."], ["mandatory", "required by law or rules", "Wearing a seatbelt is mandatory."], ["fluctuate", "to change frequently in level", "Oil prices fluctuate from month to month."], ["allocate", "to give out for a particular purpose", "Funds were allocated to education."], ["constraint", "a limit or restriction", "Budget constraints delayed the project."], ["implication", "a possible effect or result", "The policy has serious implications for families."], ["marginal", "small and not important", "There was only a marginal increase in sales."], ["profound", "very great or deep", "Technology has had a profound effect on work."], ["reluctant", "unwilling", "Many people are reluctant to change their habits."], ["sustain", "to keep something going over time", "The economy cannot sustain this growth."], ["tangible", "real and able to be measured", "The scheme has produced tangible benefits."], ["volatile", "likely to change suddenly", "The stock market is highly volatile."], ["arbitrary", "based on chance rather than reason", "The rules seemed arbitrary."], ["meticulous", "very careful and precise", "She keeps meticulous records."], ["obsolete", "no longer used; out of date", "Fax machines are now largely obsolete."]], "paraphrase": [["increase", "rise, grow, go up, climb", "Sales rose by 10%."], ["decrease", "fall, drop, decline, go down", "The number of visitors dropped."], ["big", "large, considerable, substantial, significant", "a considerable amount"], ["small", "minor, slight, modest", "a slight change"], ["important", "crucial, essential, vital, key", "Water is vital for life."], ["problem", "issue, difficulty, challenge", "a major challenge"], ["help", "assist, aid, support", "Volunteers assist the elderly."], ["show", "indicate, demonstrate, reveal, illustrate", "The chart illustrates the results."], ["use", "utilise, employ, make use of", "Farmers employ new methods."], ["buy", "purchase, acquire", "Customers purchase goods online."], ["start", "begin, launch, commence, set up", "The scheme was launched in 2019."], ["end", "finish, conclude, complete", "The project concluded in May."], ["many", "numerous, a large number of, plenty of", "Numerous studies agree."], ["people", "individuals, citizens, the public", "Individuals should take responsibility."], ["children", "young people, youngsters, minors", "Youngsters spend hours online."], ["old people", "the elderly, senior citizens, older adults", "Senior citizens get free travel."], ["job", "occupation, profession, employment, career", "a well-paid profession"], ["money", "funds, finance, income, budget", "The school lacks funds."], ["cause", "lead to, result in, bring about", "Stress can lead to illness."], ["because of", "due to, owing to, as a result of", "Flights were cancelled due to fog."], ["so", "therefore, consequently, as a result", "Consequently, prices rose."], ["also", "in addition, moreover, furthermore", "Moreover, it saves time."], ["but", "however, nevertheless, on the other hand", "However, the costs are high."], ["think", "believe, consider, argue, claim", "Some argue that cities are too big."], ["about (a number)", "approximately, roughly, around", "roughly half"], ["change", "alter, modify, transform, adjust", "Technology has transformed work."], ["get better", "improve, develop, advance", "Health care has improved."], ["get worse", "deteriorate, decline, worsen", "Air quality deteriorated."], ["need", "require, demand, call for", "The job requires experience."], ["enough", "sufficient, adequate", "adequate funding"], ["easy", "simple, straightforward, effortless", "a straightforward process"], ["hard", "difficult, challenging, demanding", "a demanding job"], ["dangerous", "hazardous, risky, unsafe", "hazardous chemicals"], ["rich", "wealthy, affluent, well-off", "affluent families"], ["poor", "disadvantaged, low-income, deprived", "low-income households"], ["famous", "well-known, renowned, celebrated", "a renowned scientist"], ["area", "region, district, zone", "rural regions"], ["country", "nation, state", "developing nations"], ["choose", "select, opt for, pick", "Many opt for public transport."], ["keep", "retain, preserve, maintain", "They preserve old buildings."], ["make", "produce, create, manufacture", "Factories manufacture cars."], ["look at", "examine, study, analyse", "Researchers analysed the data."], ["find", "discover, identify, detect", "Scientists identified the cause."], ["allow", "permit, enable, let", "The law permits street trading."], ["stop", "prevent, ban, prohibit", "The city banned cars from the centre."], ["main", "primary, principal, major", "the primary reason"], ["often", "frequently, regularly, commonly", "a frequently asked question"], ["quickly", "rapidly, swiftly", "The town grew rapidly."], ["everywhere", "widespread, worldwide, globally", "a widespread problem"], ["building", "structure, facility, premises", "new sports facilities"], ["ask", "enquire, request, question", "Customers can enquire at reception."], ["answer", "response, reply, solution", "We received no response."], ["age", "era, period, generation", "the digital era"], ["agree", "accept, approve, concur", "Most experts concur with this view."], ["aim", "goal, objective, target", "The main objective is to cut costs."], ["almost", "nearly, virtually, practically", "Virtually all homes have electricity."], ["amount", "quantity, volume, level", "the volume of traffic"], ["appear", "emerge, arise, seem", "New problems emerged."], ["area of study", "field, discipline, subject", "the field of medicine"], ["arrange", "organise, plan, set up", "The trip was organised by the school."], ["attempt", "try, endeavour, effort", "an effort to reduce waste"], ["bad", "poor, negative, harmful", "harmful effects on health"], ["basic", "fundamental, essential, elementary", "fundamental skills"], ["become", "turn into, grow, develop into", "The town grew into a city."], ["benefit", "advantage, merit, gain", "The merits of the plan are clear."], ["best", "optimal, ideal, finest", "the ideal solution"], ["build", "construct, erect, develop", "A new bridge was constructed."], ["careful", "cautious, thorough, meticulous", "a meticulous study"], ["cheap", "inexpensive, affordable, low-cost", "affordable housing"], ["check", "examine, inspect, verify", "Engineers inspected the bridge."], ["city", "urban area, metropolis, town", "people in urban areas"], ["clear", "obvious, evident, apparent", "It is evident that prices rose."], ["close (near)", "nearby, adjacent, neighbouring", "neighbouring countries"], ["common", "widespread, frequent, typical", "a widespread belief"], ["company", "firm, business, enterprise", "small firms"], ["compare", "contrast, weigh up, set against", "weigh up the options"], ["complete", "entire, whole, total", "the entire population"], ["connect", "link, relate, associate", "Stress is linked to illness."], ["continue", "carry on, persist, remain", "The problem persists."], ["cost", "price, expense, charge", "the expense of living in cities"], ["crime", "offence, illegal activity, wrongdoing", "a rise in illegal activity"], ["crowded", "congested, packed, overcrowded", "congested roads"], ["culture", "customs, traditions, heritage", "local traditions"], ["damage", "harm, destroy, ruin", "Pollution harms wildlife."], ["data", "figures, statistics, information", "official statistics"], ["decide", "determine, choose, resolve", "The council determined to act."], ["develop", "expand, grow, evolve", "The industry has evolved quickly."], ["different", "various, diverse, distinct", "diverse backgrounds"], ["discuss", "debate, examine, consider", "This essay considers both views."], ["do", "carry out, perform, conduct", "Researchers conducted a survey."], ["effect", "impact, influence, consequence", "the impact of tourism"], ["effective", "successful, efficient, productive", "an efficient system"], ["elderly", "older people, pensioners, the aged", "support for pensioners"], ["encourage", "promote, motivate, support", "promote healthy eating"], ["energy", "power, fuel, electricity", "renewable power"], ["environment", "nature, surroundings, ecosystem", "protecting nature"], ["especially", "particularly, notably, specifically", "notably in Asia"], ["example", "instance, case, illustration", "a typical case"], ["exact", "precise, accurate, specific", "precise figures"], ["expensive", "costly, pricey, high-priced", "a costly mistake"], ["explain", "describe, clarify, account for", "This accounts for the rise."], ["fair", "just, equal, reasonable", "a just system"], ["fast", "rapid, swift, quick", "swift action"], ["fewer", "a smaller number of, less", "a smaller number of students"], ["food", "diet, nutrition, cuisine", "a balanced diet"], ["free (no cost)", "free of charge, complimentary, at no cost", "complimentary breakfast"], ["future", "years to come, later, ahead", "in the years to come"], ["give", "provide, supply, offer", "Schools provide free meals."], ["global", "worldwide, international, universal", "a worldwide problem"], ["goal", "aim, target, objective", "reach the target"], ["good", "beneficial, positive, favourable", "a positive outcome"], ["graduates", "university leavers, degree holders", "degree holders earn more"], ["happen", "occur, take place, arise", "The event takes place yearly."], ["happy", "content, satisfied, pleased", "satisfied customers"], ["harmful", "damaging, detrimental, dangerous", "detrimental to health"], ["healthy", "fit, well, in good health", "staying fit"], ["high", "elevated, considerable, substantial", "elevated levels of stress"], ["holiday", "vacation, break, trip", "a short break"], ["house", "home, dwelling, residence", "private dwellings"], ["however", "but, yet, nevertheless", "Yet the cost remains high."], ["huge", "enormous, vast, massive", "a vast area"], ["idea", "concept, notion, view", "the notion of fairness"], ["improve", "enhance, boost, upgrade", "boost performance"], ["include", "contain, involve, comprise", "The course comprises four units."], ["income", "earnings, wages, salary", "average earnings"], ["industry", "sector, business, trade", "the tourism sector"], ["influence", "affect, shape, impact", "Media shapes opinion."], ["information", "data, facts, details", "detailed facts"], ["interesting", "engaging, fascinating, appealing", "an engaging lecture"], ["introduce", "bring in, launch, implement", "The law was brought in last year."], ["join", "take part in, participate in, enrol", "participate in sport"], ["keep up", "maintain, sustain, continue", "sustain growth"], ["kind", "type, sort, form", "a form of transport"], ["know", "understand, recognise, be aware of", "be aware of the risks"], ["lack", "shortage, absence, deficiency", "a shortage of teachers"], ["large", "vast, extensive, sizeable", "extensive damage"], ["later", "afterwards, subsequently, then", "Prices subsequently fell."], ["learn", "acquire, study, master", "acquire new skills"], ["leave", "depart, exit, quit", "The train departs at 9."], ["less", "fewer, a smaller amount, reduced", "reduced costs"], ["life", "lifestyle, way of life, existence", "a healthy lifestyle"], ["like (verb)", "enjoy, prefer, be fond of", "Many prefer online shopping."], ["limit", "restrict, control, cap", "cap the number of cars"], ["live", "reside, dwell, inhabit", "Most people reside in cities."], ["local", "regional, community, nearby", "regional councils"], ["lose", "be deprived of, miss, misplace", "Many lost their jobs."], ["lots of", "a great deal of, a large amount of, plenty of", "a great deal of money"], ["low", "minimal, small, modest", "modest growth"], ["machine", "device, equipment, appliance", "household appliances"], ["mainly", "largely, mostly, chiefly", "largely due to cost"], ["manage", "run, control, handle", "run a business"], ["meet", "gather, assemble, encounter", "Students assemble in the hall."], ["method", "way, technique, approach", "a new technique"], ["modern", "contemporary, current, up-to-date", "contemporary art"], ["more", "additional, extra, further", "further research"], ["most", "the majority, the bulk, almost all", "the bulk of the money"], ["move", "relocate, transfer, migrate", "Families relocate for work."], ["necessary", "essential, required, needed", "essential services"], ["new", "recent, novel, modern", "a novel approach"], ["normal", "usual, standard, typical", "standard practice"], ["number", "figure, total, quantity", "the total of visitors"], ["obvious", "clear, evident, plain", "a clear advantage"], ["offer", "provide, give, present", "offer support"], ["old", "ancient, historic, aged", "historic buildings"], ["only", "solely, merely, just", "solely for students"], ["opinion", "view, belief, perspective", "in my view"], ["opportunity", "chance, opening, prospect", "job prospects"], ["part", "section, portion, element", "a large portion of income"], ["pay", "fund, finance, cover the cost of", "The state funds education."], ["percentage", "proportion, share, rate", "the share of women"], ["period", "time, span, phase", "over a ten-year span"], ["place", "location, site, venue", "the venue for the concert"], ["plan", "scheme, strategy, proposal", "a government scheme"], ["popular", "well-liked, in demand, fashionable", "in high demand"], ["possible", "feasible, achievable, viable", "a viable option"], ["power", "authority, control, influence", "local authority"], ["prefer", "favour, choose, opt for", "Most favour the new plan."], ["price", "cost, fee, charge", "entrance fee"], ["private", "personal, individual, independent", "independent schools"], ["produce", "generate, create, yield", "The farm yields wheat."], ["protect", "safeguard, preserve, defend", "safeguard wildlife"], ["prove", "demonstrate, confirm, establish", "The study confirms this."], ["provide", "supply, offer, deliver", "deliver services"], ["public", "state, government, communal", "state schools"], ["quality", "standard, level, grade", "a high standard"], ["raise", "increase, boost, lift", "boost wages"], ["rate", "level, speed, pace", "the pace of change"], ["reach", "achieve, attain, arrive at", "attain a goal"], ["real", "genuine, actual, authentic", "genuine concern"], ["reason", "cause, factor, explanation", "the main cause"], ["reduce", "cut, lower, decrease", "lower the cost"], ["region", "area, zone, territory", "a coastal area"], ["remove", "eliminate, get rid of, take away", "eliminate waste"], ["replace", "substitute, take the place of, supersede", "Robots substitute for workers."], ["research", "study, investigation, survey", "a recent investigation"], ["result", "outcome, effect, consequence", "the final outcome"], ["risk", "danger, threat, hazard", "a health hazard"], ["role", "function, part, position", "the function of schools"], ["rule", "regulation, law, policy", "safety regulations"], ["safe", "secure, protected, harmless", "a secure environment"], ["same", "identical, equal, similar", "identical results"], ["save", "conserve, preserve, store", "conserve water"], ["school", "educational institution, academy", "educational institutions"], ["see", "observe, notice, witness", "We observed a change."], ["send", "transmit, deliver, dispatch", "goods dispatched abroad"], ["serious", "severe, grave, major", "a severe shortage"], ["share", "portion, proportion, part", "a large proportion"], ["short-term", "temporary, brief, immediate", "a temporary solution"], ["simple", "basic, plain, uncomplicated", "a basic design"], ["skill", "ability, competence, expertise", "technical expertise"], ["slow", "gradual, steady, sluggish", "gradual progress"], ["solve", "resolve, tackle, address", "tackle the problem"], ["spend", "invest, use, devote", "devote time to study"], ["strong", "powerful, robust, sturdy", "a robust economy"], ["student", "learner, pupil, undergraduate", "adult learners"], ["study", "research, analysis, investigation", "further analysis"], ["successful", "thriving, prosperous, effective", "a thriving business"], ["suggest", "propose, recommend, advise", "experts recommend exercise"], ["support", "back, assist, help", "Many back the plan."], ["sure", "certain, confident, convinced", "I am convinced it works."], ["system", "structure, network, framework", "a transport network"], ["take part", "participate, join in, be involved", "participate in events"], ["talk", "discuss, communicate, speak", "communicate clearly"], ["teach", "educate, instruct, train", "educate the public"], ["technology", "technical advances, innovation, devices", "recent innovation"], ["tell", "inform, notify, explain to", "notify the authorities"], ["test", "exam, assessment, trial", "a clinical trial"], ["thing", "item, object, aspect", "an important aspect"], ["time", "period, era, moment", "during this period"], ["tired", "exhausted, fatigued, weary", "exhausted workers"], ["together", "jointly, collectively, as a group", "work collectively"], ["too much", "excessive, an excess of, overly", "excessive use"], ["total", "overall, whole, combined", "the overall figure"], ["town", "community, settlement, municipality", "small communities"], ["traditional", "conventional, customary, classic", "conventional methods"], ["traffic", "congestion, vehicles, road use", "heavy congestion"], ["travel", "journey, commute, trip", "a daily commute"], ["true", "accurate, correct, valid", "an accurate statement"], ["try", "attempt, seek, strive", "strive to improve"], ["understand", "grasp, comprehend, follow", "grasp the concept"], ["unemployed", "jobless, out of work", "jobless graduates"], ["unhealthy", "harmful, unwholesome, poor", "a poor diet"], ["upset", "distressed, troubled, unhappy", "distressed families"], ["useful", "helpful, valuable, beneficial", "valuable advice"], ["usually", "generally, normally, typically", "Prices typically rise in summer."], ["very", "extremely, highly, particularly", "highly effective"], ["view", "opinion, standpoint, position", "from this standpoint"], ["want", "wish, desire, seek", "seek a better life"], ["watch", "observe, monitor, view", "monitor progress"], ["way", "method, means, approach", "a means of transport"], ["weak", "fragile, feeble, poor", "a fragile economy"], ["whole", "entire, complete, total", "the entire country"], ["worker", "employee, labourer, staff member", "skilled labourers"], ["world", "globe, planet, international community", "across the globe"], ["worried", "concerned, anxious, uneasy", "concerned parents"], ["young", "youthful, junior, adolescent", "adolescent behaviour"]], "task1": [["rose sharply", "increased quickly by a lot", "Sales rose sharply in 2015."], ["increased steadily", "went up at a regular rate", "Exports increased steadily over the decade."], ["grew gradually", "went up slowly", "The population grew gradually."], ["fell dramatically", "decreased quickly by a lot", "Prices fell dramatically in March."], ["declined slightly", "went down a little", "Attendance declined slightly."], ["dropped to", "went down to a figure", "Unemployment dropped to 4%."], ["remained stable", "did not change", "Prices remained stable at $5."], ["levelled off", "stopped changing after a rise or fall", "Sales levelled off at 200 units."], ["fluctuated", "went up and down", "Temperatures fluctuated between 10 and 15 degrees."], ["peaked at", "reached its highest point", "Visitor numbers peaked at 2 million in July."], ["reached a low of", "reached its lowest point", "Sales reached a low of 50 in May."], ["hit a plateau", "stopped growing for a period", "Growth hit a plateau in 2010."], ["doubled", "became twice as large", "The figure doubled to 40."], ["halved", "became half as large", "Costs halved over the period."], ["tripled", "became three times as large", "Profits tripled between 2000 and 2010."], ["overtook", "went higher than another item", "Online sales overtook shop sales in 2020."], ["accounted for", "made up a share of the total", "Coal accounted for 30% of energy use."], ["the majority of", "more than half", "The majority of students walked to school."], ["a quarter of", "25%", "A quarter of homes had a car."], ["nearly half", "just under 50%", "Nearly half of respondents agreed."], ["just over", "slightly more than", "Just over 60% passed."], ["the proportion of", "the share or percentage", "The proportion of women in work rose."], ["compared with", "in comparison to", "Compared with 2000, figures were higher."], ["whereas", "showing contrast in one sentence", "Men preferred tea, whereas women preferred coffee."], ["by contrast", "showing a difference", "By contrast, sales in Asia fell."], ["similarly", "in the same way", "Similarly, exports rose."], ["respectively", "in the order mentioned", "A and B scored 20 and 30 respectively."], ["over the period", "during the whole time shown", "Over the period, prices rose."], ["from ... to ...", "giving start and end points", "from 1990 to 2010"], ["the figure for", "the number for one item", "The figure for Japan was the lowest."], ["the chart illustrates", "a typical opening sentence", "The chart illustrates the number of tourists in Spain."], ["overall", "starts the overview of main trends", "Overall, car use increased."], ["it is clear that", "introduces the main trend", "It is clear that sales grew."], ["the most significant change", "the biggest change", "The most significant change was in France."], ["followed by", "next in order", "Coal was first, followed by gas."], ["in terms of", "regarding", "In terms of cost, X was the cheapest."], ["the process begins with", "opening a process diagram", "The process begins with picking the leaves."], ["is then", "the next step (passive)", "The mixture is then heated."], ["finally", "the last step", "Finally, the product is packaged."], ["is located", "describing a map", "The library is located next to the park."]], "task2": [["It is often argued that", "introduce a common view", "It is often argued that cities are too crowded."], ["In my opinion,", "give your view", "In my opinion, the benefits outweigh the drawbacks."], ["I strongly believe that", "give a strong opinion", "I strongly believe that education should be free."], ["This essay will discuss", "state the essay plan", "This essay will discuss both views."], ["Firstly,", "introduce the first point", "Firstly, it saves time."], ["In addition,", "add a point", "In addition, it is cheaper."], ["Furthermore,", "add a stronger point", "Furthermore, it protects the environment."], ["Moreover,", "add a point (formal)", "Moreover, it creates jobs."], ["On the other hand,", "show the opposite side", "On the other hand, it can be expensive."], ["However,", "show contrast", "However, not everyone agrees."], ["Nevertheless,", "despite that", "Nevertheless, it remains popular."], ["Although", "contrast within one sentence", "Although it is costly, it is worth it."], ["Despite", "contrast followed by a noun", "Despite the cost, many people buy it."], ["For example,", "give an example", "For example, Japan has very fast trains."], ["For instance,", "give an example", "For instance, many people work from home."], ["such as", "list examples", "countries such as Spain and Italy"], ["This means that", "explain a result", "This means that families save money."], ["As a result,", "show a result", "As a result, traffic has fallen."], ["Consequently,", "show a result (formal)", "Consequently, prices rose."], ["Therefore,", "draw a conclusion from reasons", "Therefore, the law should change."], ["This is because", "give a reason", "This is because people have less free time."], ["due to", "give a reason followed by a noun", "due to rising costs"], ["One reason for this is", "explain a cause", "One reason for this is the rise in prices."], ["The main advantage is", "state an advantage", "The main advantage is convenience."], ["A major drawback is", "state a disadvantage", "A major drawback is the cost."], ["Some people believe that", "introduce one view", "Some people believe that exams are unfair."], ["Others argue that", "introduce the other view", "Others argue that exams are necessary."], ["It could be argued that", "make a cautious claim", "It could be argued that this is unfair."], ["There is no doubt that", "make a strong claim", "There is no doubt that technology helps."], ["To some extent,", "partly agree", "To some extent, I agree with this view."], ["In particular,", "focus on one thing", "In particular, young people are affected."], ["In other words,", "explain again more simply", "In other words, it is too expensive."], ["Similarly,", "add a similar idea", "Similarly, schools could do more."], ["In contrast,", "show a difference", "In contrast, rural areas lack services."], ["Overall,", "summarise", "Overall, the advantages are greater."], ["In conclusion,", "start the conclusion", "In conclusion, both sides have merit."], ["To sum up,", "start the conclusion", "To sum up, the policy is worth trying."], ["It is essential that", "make a strong recommendation", "It is essential that governments act now."], ["should be encouraged to", "make a recommendation", "People should be encouraged to recycle."], ["outweigh", "be greater than", "The benefits outweigh the costs."]], "spelling": [["conscientious", "careful and hard-working"], ["entrepreneur", "someone who starts a business"], ["bureaucracy", "a system of complicated official rules"], ["Mediterranean", "the sea between southern Europe and Africa"], ["acquaintance", "a person you know slightly"], ["hierarchy", "a system of ranks or levels"], ["liaison", "communication between groups"], ["miscellaneous", "of various kinds"], ["conscience", "your sense of right and wrong"], ["unnecessary", "not needed"], ["accessible", "easy to reach or use"], ["acknowledge", "to accept that something is true"], ["aggressive", "angry and likely to attack"], ["anonymous", "with no name given"], ["apparent", "seeming; easy to see"], ["argument", "a disagreement"], ["attendance", "being present"], ["bilingual", "speaking two languages"], ["calendar", "a chart of days and months"], ["cemetery", "a place where the dead are buried"], ["commitment", "a promise or dedication"], ["competent", "able to do something well"], ["consensus", "general agreement"], ["correspondence", "letters or emails exchanged"], ["curriculum", "the subjects taught at a school"], ["deceive", "to trick someone"], ["dilemma", "a difficult choice"], ["discipline", "control and training"], ["disappoint", "to let someone down"], ["eighth", "number 8 in order"], ["fluorescent", "giving off very bright light"], ["gauge", "to measure or judge"], ["harass", "to pressure or annoy repeatedly"], ["hygiene", "keeping clean to stay healthy"], ["indispensable", "absolutely necessary"], ["infrastructure", "roads, power and basic systems"], ["irrelevant", "not connected or important"], ["jeopardy", "danger of loss or harm"], ["manageable", "possible to control or deal with"], ["mischievous", "playfully naughty"], ["noticeable", "easy to see"], ["occurrence", "something that happens"], ["omission", "something left out"], ["perseverance", "continuing despite difficulty"], ["playwright", "a writer of plays"], ["possession", "something you own"], ["precede", "to come before"], ["reminiscent", "reminding you of something"], ["resilience", "the ability to recover from problems"], ["siege", "surrounding a place to capture it"], ["silhouette", "a dark outline"], ["supersede", "to replace something older"], ["threshold", "a doorway; a starting level"], ["transferred", "moved from one place to another"], ["unanimous", "with everyone agreeing"], ["vicious", "cruel and violent"], ["weird", "very strange"], ["withheld", "kept back, not given"], ["phenomenon", "something that happens or exists"], ["susceptible", "easily affected or harmed"], ["deterrent", "something that discourages an action"], ["controversy", "public disagreement"], ["pharmaceutical", "relating to medicines"], ["temperament", "a person's nature"], ["beneficial", "helpful or good for you"], ["absence", "not being present"], ["abundant", "more than enough"], ["academy", "a school for special training"], ["accelerate", "to speed up"], ["accident", "an unexpected event causing harm"], ["accidentally", "by chance, not on purpose"], ["accompany", "to go somewhere with someone"], ["accomplish", "to achieve"], ["accumulate", "to gather over time"], ["accurate", "correct and exact"], ["accustomed", "used to something"], ["achievement", "something done successfully"], ["acquire", "to get or gain"], ["across", "from one side to the other"], ["actually", "in fact"], ["adolescent", "a teenager"], ["advertisement", "a notice selling something"], ["advice", "a suggestion about what to do"], ["affect", "to have an influence on"], ["afford", "to have enough money for"], ["aggravate", "to make worse"], ["agriculture", "farming"], ["allergic", "reacting badly to something"], ["almond", "a kind of nut"], ["already", "before now"], ["although", "despite the fact that"], ["amateur", "not professional"], ["ambulance", "vehicle taking sick people to hospital"], ["analysis", "a detailed examination"], ["ancestor", "a relative from long ago"], ["anniversary", "the yearly return of a date"], ["announcement", "a public statement"], ["annual", "happening once a year"], ["anxious", "worried"], ["apologise", "to say sorry", "apologize"], ["appalling", "shocking and very bad"], ["appearance", "how someone looks"], ["appetite", "desire for food"], ["applicant", "a person applying for something"], ["appreciate", "to be thankful for"], ["approximately", "roughly"], ["aquarium", "a tank or building for fish"], ["architecture", "the design of buildings"], ["assessment", "an evaluation"], ["assignment", "a task given as work"], ["assistance", "help"], ["athlete", "a person good at sport"], ["atmosphere", "the air around the earth; the mood"], ["attach", "to fasten or join"], ["audience", "people watching a show"], ["autumn", "the season after summer"], ["auxiliary", "giving extra help"], ["available", "able to be used or got"], ["awkward", "difficult or embarrassing"], ["bachelor", "an unmarried man; a first degree"], ["balance", "an even distribution"], ["balloon", "a rubber bag filled with air"], ["bandage", "cloth for covering a wound"], ["bargain", "something bought cheaply"], ["basically", "in the most important ways"], ["beautiful", "very pretty"], ["beginner", "someone just starting"], ["belief", "something you think is true"], ["benefited", "helped"], ["bicycle", "a two-wheeled vehicle you pedal"], ["biscuit", "a small baked snack"], ["boundary", "a dividing line"], ["breathe", "to take air into the lungs"], ["brilliant", "very bright or clever"], ["brochure", "a small booklet with information"], ["budget", "a plan for spending money"], ["building", "a structure with walls and a roof"], ["buoyant", "able to float; cheerful"], ["burglar", "a person who breaks into houses"], ["campaign", "organised actions to achieve a goal"], ["candidate", "a person applying or standing for election"], ["capacity", "the maximum amount something holds"], ["career", "a long-term job path"], ["category", "a group or type"], ["caught", "past of catch"], ["ceiling", "the top surface of a room"], ["celebrate", "to mark a happy occasion"], ["certificate", "an official document"], ["changeable", "likely to change"], ["chaos", "complete confusion"], ["character", "a person in a story; personality"], ["chemistry", "the study of substances"], ["chief", "the leader"], ["chimney", "a pipe for smoke above a fire"], ["chocolate", "a sweet made from cocoa"], ["choice", "an option you pick"], ["circumstance", "a condition or fact"], ["climate", "typical weather of a place"], ["coincidence", "a chance happening"], ["collaborate", "to work together"], ["collapse", "to fall down suddenly"], ["column", "a vertical pillar or list"], ["comfortable", "relaxed and at ease"], ["commercial", "related to business"], ["communicate", "to share information"], ["community", "people living in one area"], ["comparison", "looking at how things differ"], ["compatible", "able to work together"], ["compulsory", "required by law or rules"], ["concentrate", "to focus attention"], ["condemn", "to say strongly that something is wrong"], ["conference", "a large formal meeting"], ["confidential", "secret or private"], ["congratulations", "well done"], ["connoisseur", "an expert judge of taste"], ["conscious", "awake and aware"], ["consequently", "as a result"], ["considerable", "large"], ["consistent", "always the same"], ["continuous", "without stopping"], ["convenience", "being easy or suitable"], ["cooperate", "to work together"], ["corporation", "a large company"], ["courageous", "brave"], ["courteous", "polite"], ["criticise", "to point out faults", "criticize"], ["criticism", "judgement of faults"], ["crucial", "extremely important"], ["cupboard", "a cabinet with doors"], ["curiosity", "a wish to know"], ["customer", "someone who buys"], ["cylinder", "a tube shape"], ["dairy", "milk products"], ["deadline", "a time limit"], ["debt", "money owed"], ["deceased", "dead"], ["decision", "a choice made"], ["definite", "clear and certain"], ["delicious", "very tasty"], ["democracy", "government by the people"], ["dependent", "relying on someone"], ["descendant", "a later family member"], ["describe", "to say what something is like"], ["description", "an account of what something is like"], ["desirable", "wanted"], ["desperate", "in great need"], ["destination", "where you are going"], ["deteriorate", "to get worse"], ["develop", "to grow or improve"], ["difference", "how things are unlike"], ["dinosaur", "an extinct reptile"], ["disappear", "to vanish"], ["disastrous", "very bad"], ["discuss", "to talk about"], ["disease", "an illness"], ["dissatisfied", "not pleased"], ["dormitory", "a building where students sleep"], ["doubt", "uncertainty"], ["economic", "relating to money and trade"], ["ecstasy", "great happiness"], ["efficient", "working well without waste"], ["eligible", "qualified to be chosen"], ["eliminate", "to remove completely"], ["embassy", "a foreign government's office"], ["emergency", "a sudden dangerous situation"], ["emphasise", "to stress", "emphasize"], ["employee", "a worker"], ["encouragement", "support and hope"], ["endeavour", "an attempt", "endeavor"], ["enormous", "very large"], ["entertainment", "fun and amusement"], ["enthusiasm", "eagerness"], ["entrance", "a way in"], ["environmental", "relating to nature"], ["especially", "particularly"], ["essential", "absolutely necessary"], ["exaggerate", "to make seem bigger"], ["excellent", "extremely good"], ["exceptional", "unusually good"], ["excessive", "too much"], ["excitement", "a feeling of eagerness"], ["exercise", "physical activity"], ["exhausted", "very tired"], ["exhibition", "a public display of art or items"], ["existence", "being real"], ["expense", "a cost"], ["experiment", "a scientific test"], ["explanation", "a reason given"], ["extremely", "very"], ["facilities", "buildings or services provided"], ["fascinate", "to interest greatly"], ["feasible", "possible to do"], ["fiery", "like fire"], ["finally", "at last"], ["financial", "relating to money"], ["forecast", "a prediction"], ["foreigner", "a person from another country"], ["forty", "the number 40"], ["forward", "towards the front"], ["friend", "someone you like and trust"], ["fulfil", "to complete or satisfy", "fulfill"], ["furniture", "tables, chairs, beds"], ["gallery", "a place to show art"], ["generation", "people born around the same time"], ["genius", "a very clever person"], ["geography", "the study of the earth's surface"], ["glamorous", "attractive and exciting"], ["gorgeous", "very beautiful"], ["government", "the group running a country"], ["graduate", "to finish a degree"], ["grammar", "the rules of a language"], ["grateful", "thankful"], ["guarantee", "a promise"], ["guard", "to protect"], ["guidance", "advice"], ["guilty", "having done wrong"], ["gymnasium", "a place for sport and exercise"], ["handkerchief", "a small cloth for the nose"], ["happened", "took place"], ["height", "how tall something is"], ["heritage", "traditions passed down"], ["heroes", "brave people"], ["hesitate", "to pause before acting"], ["humorous", "funny"], ["hypocrisy", "saying one thing and doing another"], ["identical", "exactly the same"], ["illegible", "impossible to read"], ["imaginary", "not real"], ["immediate", "happening at once"], ["immigrant", "someone who moves to a new country"], ["incidentally", "by the way"], ["incredible", "hard to believe"], ["independence", "freedom from control"], ["individual", "a single person"], ["industrial", "relating to factories"], ["inevitable", "certain to happen"], ["influential", "having great influence"], ["information", "facts"], ["ingredient", "one item in a recipe"], ["initial", "first"], ["innocent", "not guilty"], ["inoculate", "to vaccinate"], ["install", "to set up equipment"], ["instalment", "one part of a payment", "installment"], ["instead", "in place of"], ["insurance", "protection against loss"], ["intelligence", "the ability to learn"], ["interrupt", "to stop someone talking"], ["introduce", "to present someone"], ["invisible", "unable to be seen"], ["irresistible", "too tempting to refuse"], ["island", "land surrounded by water"], ["itinerary", "a travel plan"], ["jealous", "envious"], ["jewellery", "rings, necklaces and so on", "jewelry"], ["journey", "a trip"], ["judgement", "an opinion or decision", "judgment"], ["kitchen", "a room for cooking"], ["knowledgeable", "well informed"], ["laboratory", "a room for scientific work"], ["language", "a system of words"], ["laughter", "the sound of laughing"], ["lecture", "a talk to students"], ["legitimate", "legal and acceptable"], ["leisure", "free time"], ["length", "how long something is"], ["lenient", "not strict"], ["licence", "an official permit (noun)", "license"], ["lieutenant", "an officer in the army"], ["lightning", "a flash in a storm"], ["likelihood", "probability"], ["literature", "written works like novels"], ["lively", "full of energy"], ["loneliness", "feeling alone"], ["luxury", "great comfort and expense"], ["magazine", "a weekly or monthly publication"], ["magnificent", "very impressive"], ["maintain", "to keep in good condition"], ["management", "people in charge"], ["marriage", "being married"], ["mathematics", "the study of numbers"], ["meant", "past of mean"], ["medicine", "a drug for illness"], ["medieval", "from the Middle Ages"], ["memento", "an object kept as a reminder"], ["mileage", "distance travelled in miles"], ["miniature", "very small"], ["minuscule", "extremely small"], ["minute", "sixty seconds; very small"], ["misspell", "to spell wrongly"], ["mortgage", "a loan to buy a house"], ["muscle", "tissue that moves the body"], ["museum", "a place showing historic items"], ["mysterious", "hard to explain"], ["naive", "innocent and trusting"], ["naturally", "of course"], ["necessity", "something needed"], ["negotiate", "to discuss to reach agreement"], ["neighbour", "a person living next door", "neighbor"], ["neither", "not one or the other"], ["nervous", "anxious"], ["niece", "your sibling's daughter"], ["ninety", "the number 90"], ["ninth", "number 9 in order"], ["nuisance", "an annoying thing"], ["nutrition", "food for health"], ["obedient", "doing as told"], ["obsession", "a constant thought"], ["obvious", "easy to see"], ["occasion", "a special event"], ["occupation", "a job"], ["occurred", "happened"], ["offence", "a crime or insult", "offense"], ["official", "formal and authorised"], ["opponent", "someone you compete against"], ["opposite", "completely different"], ["optimistic", "hopeful"], ["orchestra", "a large group of musicians"], ["ordinary", "normal"], ["originally", "at first"], ["outrageous", "shocking"], ["overseas", "abroad"], ["paid", "past of pay"], ["pamphlet", "a small leaflet"], ["parallel", "side by side"], ["particular", "specific"], ["pastime", "a hobby"], ["patience", "calm waiting"], ["peculiar", "strange"], ["pedestrian", "a person walking"], ["perceive", "to notice"], ["performance", "a show"], ["permissible", "allowed"], ["personnel", "staff"], ["persuade", "to convince"], ["physical", "of the body"], ["physician", "a doctor"], ["picnic", "a meal outdoors"], ["pilgrimage", "a religious journey"], ["pleasant", "nice"], ["poisonous", "containing poison"], ["politician", "a person in politics"], ["pollution", "harmful substances in the environment"], ["population", "the number of people"], ["portrait", "a picture of a person"], ["possibility", "something that may happen"], ["potato", "a vegetable grown underground"], ["practical", "useful in real life"], ["practice", "training (noun)"], ["precious", "very valuable"], ["preferred", "liked better"], ["prejudice", "unfair opinion"], ["preparation", "getting ready"], ["prescription", "a doctor's written order for medicine"], ["presence", "being present"], ["prevalent", "widespread"], ["principal", "main; the head of a school"], ["principle", "a basic rule"], ["priority", "the most important thing"], ["probably", "likely"], ["procedure", "a set way of doing something"], ["proceed", "to go on"], ["profession", "a skilled job"], ["professor", "a senior university teacher"], ["programme", "a TV show or plan", "program"], ["prominent", "important and well known"], ["promise", "a firm commitment"], ["pronounce", "to say a word"], ["propaganda", "biased information"], ["psychiatrist", "a doctor for mental illness"], ["publicly", "in public"], ["punctual", "on time"], ["purchase", "to buy"], ["pursue", "to follow or chase"], ["quantity", "an amount"], ["quarter", "one fourth"], ["queue", "a line of waiting people"], ["quiet", "silent"], ["quite", "fairly"], ["realise", "to understand suddenly", "realize"], ["really", "truly"], ["reassure", "to make less worried"], ["rebellion", "resistance to authority"], ["recipe", "cooking instructions"], ["recognise", "to know again", "recognize"], ["recommendation", "a suggestion"], ["reference", "a mention or source"], ["referred", "mentioned"], ["regardless", "without considering"], ["register", "to sign up officially"], ["rehearsal", "practice before a performance"], ["relevant", "connected"], ["relief", "ease after stress"], ["religious", "relating to faith"], ["remember", "to recall"], ["repetition", "doing again"], ["replacement", "a substitute"], ["representative", "a person acting for others"], ["requirement", "something needed"], ["research", "careful study"], ["reservoir", "a lake for storing water"], ["residence", "a home"], ["resistance", "fighting back"], ["responsibility", "a duty"], ["restaurant", "a place to eat"], ["revenue", "income"], ["ridiculous", "silly"], ["routine", "a regular habit"], ["salary", "regular pay"], ["sandwich", "bread with filling"], ["satellite", "an object orbiting a planet"], ["scenery", "natural landscape"], ["schedule", "a timetable"], ["scholarship", "money for study"], ["science", "study of the natural world"], ["scissors", "a cutting tool"], ["secretary", "an office assistant"], ["seize", "to grab"], ["sentence", "a group of words"], ["sergeant", "a rank in the army or police"], ["several", "more than two"], ["severely", "very badly"], ["sincerely", "honestly"], ["skilful", "having skill", "skillful"], ["solicitor", "a lawyer"], ["sophisticated", "advanced or refined"], ["special", "unusual and important"], ["specifically", "exactly"], ["spontaneous", "unplanned"], ["statistics", "data in numbers"], ["stomach", "the organ for digestion"], ["strength", "power"], ["stretch", "to make longer"], ["studying", "learning"], ["substantial", "large"], ["subtle", "not obvious"], ["succeed", "to achieve a goal"], ["successful", "achieving success"], ["suddenly", "quickly and unexpectedly"], ["suggestion", "an idea offered"], ["superintendent", "a person in charge"], ["supplement", "something added"], ["suppose", "to think likely"], ["surgeon", "a doctor who operates"], ["surround", "to be all around"], ["survey", "a set of questions to many people"], ["suspicious", "distrustful"], ["syllabus", "a course outline"], ["symbol", "a sign standing for something"], ["symptom", "a sign of illness"], ["technique", "a method"], ["temporary", "lasting a short time"], ["tendency", "a likelihood"], ["territory", "an area of land"], ["theatre", "a place for plays", "theater"], ["therefore", "so"], ["thorough", "complete and careful"], ["though", "although"], ["thought", "an idea"], ["throughout", "in every part"], ["tobacco", "leaves for smoking"], ["tongue", "the organ in the mouth"], ["tournament", "a series of contests"], ["traffic", "vehicles on a road"], ["tragedy", "a very sad event"], ["transportation", "moving people or goods"], ["tremendous", "very great"], ["truly", "really"], ["twelfth", "number 12 in order"], ["typical", "normal for its type"], ["tyranny", "cruel rule"], ["umbrella", "keeps rain off"], ["undoubtedly", "certainly"], ["unforeseen", "unexpected"], ["unique", "one of a kind"], ["until", "up to the time that"], ["unusual", "not common"], ["usually", "normally"], ["vaccine", "protects against disease"], ["vacuum", "a space with no air"], ["valuable", "worth a lot"], ["variety", "a range"], ["various", "different kinds"], ["vegetarian", "someone who eats no meat"], ["vehicle", "a car, bus or truck"], ["villain", "a bad character"], ["visible", "able to be seen"], ["volunteer", "someone who works unpaid"], ["warranty", "a written guarantee"], ["Wednesday", "the day after Tuesday"], ["welfare", "health and happiness"], ["whether", "if"], ["wholly", "completely"], ["wilful", "deliberate and stubborn", "willful"], ["woollen", "made of wool", "woolen"], ["worthwhile", "worth the effort"], ["writing", "putting words on paper"], ["written", "past participle of write"], ["yacht", "a sailing boat"], ["yield", "to produce; to give way"], ["zealous", "very enthusiastic"]], "how": [["How many parts does IELTS have?", "Four: Listening, Reading, Writing and Speaking. Speaking may be on a different day from the others."], ["How long is the Listening test?", "About 30 minutes: 4 parts, 40 questions. On paper there are 10 extra minutes to transfer answers; on computer, about 2 minutes to check."], ["How long is Academic Reading?", "60 minutes: 3 long passages, 40 questions. There is no extra time to transfer answers."], ["How long is Writing?", "60 minutes. Task 1: at least 150 words, about 20 minutes. Task 2: at least 250 words, about 40 minutes."], ["How long is Speaking?", "11 to 14 minutes, face to face with an examiner, in 3 parts."], ["What happens in Speaking Part 1?", "4 to 5 minutes of short questions on familiar topics like home, work, study and hobbies."], ["What happens in Speaking Part 2?", "The cue card: 1 minute to prepare, then speak for 1 to 2 minutes on a topic. Notes are allowed."], ["What happens in Speaking Part 3?", "4 to 5 minutes of deeper discussion linked to the Part 2 topic, with more abstract questions."], ["How are band scores given?", "Each skill gets a band from 0 to 9, including half bands. The overall score is the average of the four."], ["How is the overall score rounded?", "To the nearest half band. An average ending in .25 rounds up to .5, and .75 rounds up to the next whole band. So 6.25 becomes 6.5, and 6.75 becomes 7."], ["What are the 4 Writing criteria?", "Task Achievement (Task 1) or Task Response (Task 2), Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. Each is worth 25%."], ["What are the 4 Speaking criteria?", "Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, and Pronunciation. Each is worth 25%."], ["Which Writing task counts more?", "Task 2 is worth twice as much as Task 1."], ["What if an essay is too short?", "Writing under 150 words (Task 1) or 250 words (Task 2) is penalised."], ["Should Task 1 include an opinion?", "No. Task 1 only describes and compares the information shown. No opinions or outside reasons."], ["What is the overview in Task 1?", "One or two sentences summarising the main trends or biggest differences. Without a clear overview, the Task Achievement score is usually held at around band 5."], ["What is a typical Task 2 structure?", "Introduction (paraphrase the question and give your position), 2 or 3 body paragraphs each with one main idea and an example, and a short conclusion."], ["What are the common Task 2 question types?", "Opinion (agree or disagree), discussion (both views plus your opinion), advantages and disadvantages, problem and solution, and two-part questions."], ["True / False / Not Given: what does Not Given mean?", "The passage gives no information either way. False means the passage says the opposite."], ["Yes / No / Not Given vs True / False / Not Given?", "Yes / No questions are about the writer's opinions or claims. True / False questions are about facts in the passage."], ["Tips for matching headings?", "Find each paragraph's main idea, often in the first and last sentences. Headings match the overall idea, not single matching words."], ["How strict are word limits in gap-fills?", "Very strict. If it says NO MORE THAN TWO WORDS, a three-word answer is marked wrong, even if the meaning is right."], ["Does spelling matter in Listening and Reading?", "Yes. A misspelled answer is marked wrong. British and American spellings are both accepted."], ["Are Listening answers in order?", "Normally yes. Answers come in the same order as the questions, so students should read ahead and follow along."], ["Why is paraphrasing so important?", "Questions rarely use the same words as the recording or passage. Spotting synonyms, like rise and increase, is key to finding answers."], ["Roughly what Listening score is band 7?", "Around 30 out of 40 correct. The exact conversion varies slightly between tests."], ["Roughly what Academic Reading score is band 7?", "Around 30 out of 40 correct, varying slightly between tests."], ["Do memorised answers work?", "No. Examiners spot memorised answers in Speaking and Writing, and they earn little credit. Natural, relevant answers score better."], ["Does accent matter in Speaking?", "No. Pronunciation is about being easy to understand, not about sounding British or American."], ["What does Coherence and Cohesion mean?", "How logically ideas are organised: clear paragraphs, a logical flow, and linking words used accurately without overusing them."], ["What does Lexical Resource mean?", "The range and accuracy of vocabulary: precise words, natural word combinations, paraphrasing, and few word-choice or spelling errors."], ["Academic vs General Training?", "Listening and Speaking are the same. Academic Reading and Writing are more academic, and Academic Writing Task 1 describes data, while General Training Task 1 is a letter."], ["Paper or computer?", "Many test centres now offer the test on computer only. On computer, results usually come within a few days."], ["What should a student do in the final weeks?", "Timed full practice tests, reviewing mistakes by question type, and getting feedback on writing and speaking."]], "academicBasicCount": 60};
+const LEVELS = [['Warm-up','Multiple choice'],['Challenge','Trickier'],['Exam','Typed + timer']];
+const EXERCISES = [
+  ['Vocabulary', [
+    ['spelling', 'Spelling', 'Hear a word, then spell it'],
+    ['paraphrase', 'Paraphrase', 'Synonyms that IELTS loves to swap in'],
+    ['academic', 'Academic words', 'Meanings and use in a sentence'],
+  ]],
+  ['Writing', [
+    ['charts', 'Read the chart', 'Look at the graph, pick the right description'],
+    ['task1', 'Task 1 language', 'Phrases for describing data'],
+    ['task2', 'Task 2 linkers', 'Pick the linking phrase that fits'],
+  ]],
+  ['The exam', [
+    ['how', 'Exam facts', 'Format, timing, scoring and strategy'],
+  ]],
+];
+const KEY = 'ielts-v2';
+const ROUND = 10;
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[rnd(a.length)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+
+// ---------- storage ----------
+const store = {
+  get(k){ try { return window['local' + 'Storage'].getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { window['local' + 'Storage'].setItem(k, v); } catch(e){} }
+};
+let data = { level: 0, stats: {} };
+try { const s = JSON.parse(store.get(KEY) || 'null'); if (s) data = Object.assign(data, s); } catch(e){}
+const save = () => store.set(KEY, JSON.stringify(data));
+const st = (ex, id) => { data.stats[ex] = data.stats[ex] || {}; return data.stats[ex][id] || (data.stats[ex][id] = { r: 0, w: 0 }); };
+
+// ---------- sound ----------
+let fxOn = store.get('fx') !== 'off', actx = null;
+function tone(f, d, type, vol, delay){
+  if (!fxOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  } catch(e){}
+}
+const sfx = {
+  tap: () => tone(900, 0.05, 'triangle', 0.07),
+  right: () => { tone(660, 0.14, 'sine', 0.16); tone(990, 0.22, 'sine', 0.16, 0.11); },
+  wrong: () => { tone(220, 0.22, 'square', 0.06); tone(180, 0.28, 'square', 0.06, 0.12); },
+  done: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'sine', 0.14, i * 0.11)); }
+};
+document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && !b.closest('.opts')) sfx.tap(); });
+
+// ---------- voice ----------
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|princess|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+let voicePref = store.get('ielts-voice');
+function voices(){
+  if (!('speechSynthesis' in window)) return [];
+  const sc = v => (/premium/i.test(v.name) ? 4 : 0) + (/enhanced/i.test(v.name) ? 3 : 0) + (/neural|natural/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 1 : 0) + (/en[-_]gb/i.test(v.lang) ? 1 : 0);
+  return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name)).sort((a, b) => sc(b) - sc(a));
+}
+const curVoice = () => { const l = voices(); return l.find(v => v.name === voicePref) || l[0] || null; };
+function speak(text, auto){
+  if (!('speechSynthesis' in window) || !text) return;
+  const say = () => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.9; const v = curVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.onstart = () => { u._s = true; }; speechSynthesis.speak(u); return u; } catch(e){ return null; } };
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch(e){}
+  const u = say();
+  if (auto) setTimeout(() => { if (u && !u._s && !speechSynthesis.speaking) { try { speechSynthesis.cancel(); } catch(e){} say(); } }, 450);
+}
+function voiceLabel(){ const v = curVoice(); $('voiceBtn').textContent = 'Voice: ' + (v ? v.name : 'phone default') + ' · change'; }
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = voiceLabel; }
+$('voiceBtn').addEventListener('click', () => { const l = voices(); if (!l.length) return; const i = l.indexOf(curVoice()); voicePref = l[(i + 1) % l.length].name; store.set('ielts-voice', voicePref); voiceLabel(); speak('This is the voice you will hear.'); });
+$('fxBtn').addEventListener('click', () => { fxOn = !fxOn; store.set('fx', fxOn ? 'on' : 'off'); $('fxBtn').textContent = 'Sounds: ' + (fxOn ? 'on' : 'off'); });
+
+// ---------- text helpers ----------
+function editDist(a, b){
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+  }
+  return d[a.length][b.length];
+}
+const norm = s => s.toLowerCase().trim().replace(/[.,!?]+$/, '').replace(/\s+/g, ' ');
+function findIn(sentence, phrase){
+  // locate phrase (or an inflected form of a single word) in the sentence
+  const p = phrase.replace(/[.,]$/, '');
+  let i = sentence.toLowerCase().indexOf(p.toLowerCase());
+  if (i >= 0) return [i, p.length];
+  if (!/\s/.test(p)) {
+    const stem = p.length > 5 ? p.replace(/(e|y|ate)$/i, '') : p;
+    const m = sentence.match(new RegExp('\\b' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*', 'i'));
+    if (m) return [m.index, m[0].length];
+  }
+  return null;
+}
+function gapped(sentence, phrase){
+  const f = findIn(sentence, phrase); if (!f) return null;
+  return { html: esc(sentence.slice(0, f[0])) + '<span class="gap">&nbsp;</span>' + esc(sentence.slice(f[0] + f[1])), form: sentence.substr(f[0], f[1]) };
+}
+// near-miss misspellings for "pick the correct spelling"
+const RULES = [
+  [/([bcdfglmnprstz])\1/, '$1'], [/([aeiou])([bcdfglmnprst])([aeiou])/, '$1$2$2$3'],
+  [/ie/, 'ei'], [/ei/, 'ie'], [/ance/, 'ence'], [/ence/, 'ance'], [/able/, 'ible'], [/ible/, 'able'],
+  [/ant\b/, 'ent'], [/ent\b/, 'ant'], [/sc/, 's'], [/ary\b/, 'ery'], [/ery\b/, 'ary'], [/ph/, 'f'],
+  [/ous\b/, 'us'], [/ious/, 'ous'], [/sion\b/, 'tion'], [/tion\b/, 'sion'], [/or\b/, 'er'], [/er\b/, 'or'],
+  [/ce\b/, 'se'], [/rh/, 'r'], [/mn/, 'm'], [/gu/, 'g'], [/a([^aeiou])/, 'e$1'], [/e([^aeiou])/, 'a$1'],
+  [/i([^aeiou])/, 'e$1'], [/([^aeiou])e([^aeiou])/, '$1i$2'], [/ss/, 's'], [/c/, 'k'], [/y/, 'i'], [/ful\b/, 'full']
+];
+function misspell(word, n, alt){
+  const out = new Set(), lw = word;
+  let tries = 0;
+  while (out.size < n && tries < 400) {
+    tries++;
+    let w = lw;
+    const steps = tries > 120 ? 2 : 1;
+    for (let s = 0; s < steps; s++) {
+      const r = pick(RULES);
+      const idx = [...w.matchAll(new RegExp(r[0].source, 'g'))];
+      if (!idx.length) continue;
+      const m = pick(idx);
+      w = w.slice(0, m.index) + m[0].replace(new RegExp(r[0].source), r[1]) + w.slice(m.index + m[0].length);
+    }
+    if (tries > 300) { const i = 1 + rnd(Math.max(1, w.length - 2)); w = w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2); }
+    if (w && w !== lw && w.toLowerCase() !== (alt || '').toLowerCase() && Math.abs(w.length - lw.length) <= 2) out.add(w);
+  }
+  return [...out];
+}
+
+// ---------- charts ----------
+const SHAPES = {
+  'rose sharply':       { fam: 'up',    v: [12, 15, 30, 52, 70, 84, 92] },
+  'increased steadily': { fam: 'up',    v: [20, 28, 36, 44, 52, 60, 68] },
+  'grew gradually':     { fam: 'up',    v: [30, 33, 36, 39, 42, 45, 48] },
+  'fell dramatically':  { fam: 'down',  v: [90, 86, 70, 40, 22, 14, 10] },
+  'declined slightly':  { fam: 'down',  v: [62, 61, 59, 58, 57, 55, 54] },
+  'remained stable':    { fam: 'flat',  v: [50, 51, 50, 49, 50, 51, 50] },
+  'levelled off':       { fam: 'level', v: [10, 28, 46, 60, 66, 67, 67] },
+  'fluctuated':         { fam: 'fluct', v: [40, 66, 34, 70, 30, 62, 44] },
+  'peaked':             { fam: 'peak',  v: [20, 38, 62, 88, 60, 42, 30] },
+  'reached a low':      { fam: 'low',   v: [80, 58, 34, 12, 32, 54, 70] },
+  'overtook':           { fam: 'cross', v: [20, 28, 38, 50, 62, 72, 80], v2: [70, 66, 60, 52, 46, 40, 34] },
+};
+const CONFLICT = { up: ['level'], level: ['up'], cross: ['up', 'down'], peak: ['fluct'], low: ['fluct'], fluct: ['peak', 'low'] };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'];
+function chartSVG(sh){
+  const W = 400, H = 220, L = 40, R = 14, T = 14, B = 34, iw = W - L - R, ih = H - T - B;
+  const x = i => L + i * iw / 6, y = v => T + ih - v / 100 * ih;
+  let g = '';
+  for (let k = 0; k <= 100; k += 25) g += `<line x1="${L}" x2="${W - R}" y1="${y(k)}" y2="${y(k)}" stroke="currentColor" stroke-opacity=".12"/><text x="${L - 8}" y="${y(k) + 4}" font-size="12" text-anchor="end" fill="currentColor" fill-opacity=".55">${k}</text>`;
+  MONTHS.forEach((m, i) => { g += `<text x="${x(i)}" y="${H - 12}" font-size="12" text-anchor="middle" fill="currentColor" fill-opacity=".55">${m}</text>`; });
+  const line = (v, c) => `<polyline fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="${v.map((p, i) => x(i) + ',' + y(p)).join(' ')}"/>` + v.map((p, i) => `<circle cx="${x(i)}" cy="${y(p)}" r="3.5" fill="${c}"/>`).join('');
+  let legend = '';
+  if (sh.v2) legend = `<rect x="${L + 6}" y="${T + 2}" width="12" height="4" fill="var(--chart)"/><text x="${L + 22}" y="${T + 8}" font-size="12" fill="currentColor">Online</text><rect x="${L + 80}" y="${T + 2}" width="12" height="4" fill="var(--chart2)"/><text x="${L + 96}" y="${T + 8}" font-size="12" fill="currentColor">In-store</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="line chart">${g}${line(sh.v, 'var(--chart)')}${sh.v2 ? line(sh.v2, 'var(--chart2)') : ''}${legend}</svg>`;
+}
+function chartSentence(name, sh, wrongNum){
+  const v = sh.v, f = n => wrongNum ? n + (pick([-1, 1]) * (10 + rnd(3) * 5)) : n;
+  const max = Math.max(...v), min = Math.min(...v), iMax = v.indexOf(max), iMin = v.indexOf(min);
+  switch (name) {
+    case 'rose sharply': return `Sales rose sharply from ${f(v[0])} to ${v[6]}.`;
+    case 'increased steadily': return `Sales increased steadily from ${v[0]} to ${f(v[6])}.`;
+    case 'grew gradually': return `Sales grew gradually from ${f(v[0])} to ${v[6]}.`;
+    case 'fell dramatically': return `Sales fell dramatically from ${v[0]} to ${f(v[6])}.`;
+    case 'declined slightly': return `Sales declined slightly from ${f(v[0])} to ${v[6]}.`;
+    case 'remained stable': return `Sales remained stable at around ${f(50)}.`;
+    case 'levelled off': return `Sales rose, then levelled off at about ${f(v[6])}.`;
+    case 'fluctuated': return `Sales fluctuated between ${f(min)} and ${max}.`;
+    case 'peaked': return `Sales peaked at ${f(max)} in ${wrongNum ? MONTHS[(iMax + 2) % 7] : MONTHS[iMax]}.`;
+    case 'reached a low': return `Sales reached a low of ${f(min)} in ${MONTHS[iMin]}.`;
+    case 'overtook': return `Online sales overtook in-store sales in ${wrongNum ? MONTHS[1] : MONTHS[3]}.`;
+  }
+}
+
+// ---------- question builders ----------
+const ADV_FROM = DATA.academicBasicCount;
+function pool(ex, lvl){
+  const n = ex === 'charts' ? Object.keys(SHAPES).length : DATA[ex].length;
+  let ids = [...Array(n).keys()];
+  if (ex === 'academic') ids = lvl === 0 ? ids.filter(i => i < ADV_FROM) : ids.filter(i => i >= ADV_FROM).concat(ids.filter(i => i < ADV_FROM && rnd(3) === 0));
+  if (ex === 'paraphrase' && lvl === 1) ids = ids.filter(i => DATA.paraphrase[i][1].split(',').length >= 3);
+  if ((ex === 'task1' || ex === 'task2') && lvl > 0) ids = ids.filter(i => findIn(DATA[ex][i][2], DATA[ex][i][0]));
+  return ids;
+}
+function chooseRound(ex, lvl){
+  const ids = pool(ex, lvl);
+  const w = ids.map(i => { const s = (data.stats[ex] || {})[i]; if (!s) return 2; return Math.max(0.25, 1 + 3 * s.w - 1.2 * s.r); });
+  const out = [], n = Math.min(ROUND, ids.length);
+  while (out.length < n) {
+    let t = Math.random() * w.reduce((a, b) => a + b, 0), k = 0;
+    while ((t -= w[k]) > 0 && k < w.length - 1) k++;
+    out.push(ids[k]); ids.splice(k, 1); w.splice(k, 1);
+  }
+  return out;
+}
+function others(arr, id, n, filt){
+  const ids = shuffle([...arr.keys()].filter(i => i !== id && (!filt || filt(i))));
+  return ids.slice(0, n);
+}
+function build(ex, id, lvl){
+  const typed = lvl === 2;
+  if (ex === 'spelling') {
+    const [word, clue, alt] = DATA.spelling[id];
+    const q = { say: word, auto: true, ask: 'Listen, then spell the word', prompt: lvl === 2 ? 'Spell the word you hear' : clue, promptClass: 's', accept: [word, alt].filter(Boolean), show: word + (alt ? ' (US: ' + alt + ')' : ''), explain: lvl === 2 ? clue : '' };
+    if (lvl === 0) { q.type = 'mcq'; q.options = shuffle([word, ...misspell(word, 3, alt)]); q.answer = word; q.ask = 'Listen, then pick the correct spelling'; }
+    else q.type = 'type';
+    return q;
+  }
+  if (ex === 'paraphrase') {
+    const [word, syns, eg] = DATA.paraphrase[id];
+    const S = syns.split(',').map(s => s.trim()).filter(Boolean);
+    const otherSyn = i => DATA.paraphrase[i][1].split(',').map(s => s.trim());
+    const clash = s => S.some(x => norm(x) === norm(s));
+    if (lvl === 0) {
+      const ans = pick(S), wrong = others(DATA.paraphrase, id).map(i => pick(otherSyn(i))).filter(s => !clash(s)).slice(0, 3);
+      return { type: 'mcq', ask: 'Which word means the same?', prompt: word, say: word, options: shuffle([ans, ...wrong]), answer: ans, explain: 'All of these work: ' + S.join(', ') + '. e.g. ' + eg };
+    }
+    if (lvl === 1) {
+      const right3 = shuffle(S).slice(0, 3), odd = others(DATA.paraphrase, id).map(i => pick(otherSyn(i))).find(s => !clash(s));
+      return { type: 'mcq', ask: 'Which one does NOT mean…', prompt: word, say: word, options: shuffle([...right3, odd]), answer: odd, explain: `"${odd}" doesn't mean "${word}". Synonyms: ${S.join(', ')}.` };
+    }
+    return { type: 'type', ask: 'Type a word or phrase that means…', prompt: word, say: word, accept: S, show: S.join(', '), explain: 'e.g. ' + eg, near: true };
+  }
+  if (ex === 'academic') {
+    const [word, mean, eg] = DATA.academic[id];
+    if (lvl === 0) {
+      const wrong = others(DATA.academic, id, 3, i => i < ADV_FROM).map(i => DATA.academic[i][1]);
+      return { type: 'mcq', ask: 'What does this word mean?', prompt: word, say: word, options: shuffle([mean, ...wrong]), answer: mean, col: true, explain: eg };
+    }
+    const g = gapped(eg, word);
+    if (lvl === 1 && g) {
+      const wrong = others(DATA.academic, id, 3, i => i >= ADV_FROM).map(i => DATA.academic[i][0]);
+      return { type: 'mcq', ask: 'Which word fits the gap?', prompt: g.html, html: true, promptClass: 's', options: shuffle([word, ...wrong]), answer: word, explain: `${word}: ${mean}` };
+    }
+    if (lvl === 1) {
+      const wrong = others(DATA.academic, id, 3, i => i >= ADV_FROM).map(i => DATA.academic[i][0]);
+      return { type: 'mcq', ask: 'Which word has this meaning?', prompt: mean, promptClass: 's', options: shuffle([word, ...wrong]), answer: word, explain: eg };
+    }
+    return { type: 'type', ask: 'Type the word that means…', prompt: mean, promptClass: 's', accept: [word], show: word, explain: eg, near: true };
+  }
+  if (ex === 'charts') {
+    const names = Object.keys(SHAPES), name = names[id], sh = SHAPES[name];
+    const bad = CONFLICT[sh.fam] || [];
+    const otherFam = shuffle(names.filter(n => SHAPES[n].fam !== sh.fam && !bad.includes(SHAPES[n].fam) && !(CONFLICT[SHAPES[n].fam] || []).includes(sh.fam)));
+    const fams = new Set([sh.fam]), wrong = [];
+    for (const n of otherFam) { if (!fams.has(SHAPES[n].fam)) { fams.add(SHAPES[n].fam); wrong.push(n); } if (wrong.length === 3) break; }
+    const meaning = (DATA.task1.find(r => r[0].startsWith(name.split(' ')[0])) || [])[1];
+    if (lvl === 0) return { type: 'mcq', chart: chartSVG(sh), ask: sh.v2 ? 'What happened to online sales compared with in-store?' : 'Which phrase best describes the trend?', prompt: '', options: shuffle([name, ...wrong]), answer: name, explain: meaning ? `"${name}" = ${meaning}.` : '' };
+    const right = chartSentence(name, sh, false);
+    const opts = [right, chartSentence(name, sh, true), chartSentence(wrong[0], sh, false), chartSentence(wrong[1], sh, false)];
+    return { type: 'mcq', chart: chartSVG(sh), ask: 'Which sentence is accurate?', prompt: '', options: shuffle([...new Set(opts)]), answer: right, col: true, explain: 'Check both the trend word and the figures.' };
+  }
+  if (ex === 'task1' || ex === 'task2') {
+    const [phrase, use, eg] = DATA[ex][id];
+    const g = gapped(eg, phrase);
+    const wrongP = n => others(DATA[ex], id, n).map(i => DATA[ex][i][0]);
+    if (lvl === 0) return { type: 'mcq', ask: ex === 'task1' ? 'Which phrase means…' : 'Which phrase would you use to…', prompt: use, promptClass: 's', options: shuffle([phrase, ...wrongP(3)]), answer: phrase, explain: 'e.g. ' + eg };
+    if (lvl === 1 && g) return { type: 'mcq', ask: 'Which phrase fits the gap?', prompt: g.html, html: true, promptClass: 's', options: shuffle([g.form, ...others(DATA[ex], id, 3).map(i => DATA[ex][i][0])]), answer: g.form, explain: `${phrase}: ${use}` };
+    if (g) return { type: 'type', ask: 'Type the missing phrase (' + use + ')', prompt: g.html, html: true, promptClass: 's', accept: [g.form, phrase], show: g.form, explain: eg, near: true };
+    return { type: 'mcq', ask: 'Which phrase means…', prompt: use, promptClass: 's', options: shuffle([phrase, ...wrongP(3)]), answer: phrase, explain: 'e.g. ' + eg };
+  }
+  if (ex === 'how') {
+    const [q, a] = DATA.how[id];
+    const wrong = others(DATA.how, id, 3).map(i => DATA.how[i][1]);
+    return { type: 'mcq', ask: 'Exam facts', prompt: q, promptClass: 's', options: shuffle([a, ...wrong]), answer: a, col: true, explain: '' };
+  }
+}
+
+// ---------- round flow ----------
+let R = null, timerId = null;
+function startRound(ex){
+  const lvl = data.level;
+  R = { ex, lvl, items: chooseRound(ex, lvl), i: 0, score: 0, mistakes: [], answered: false };
+  $('exTitle').textContent = EXERCISES.flatMap(g => g[1]).find(e => e[0] === ex)[1];
+  show('play'); nextQ();
+}
+function show(id){ ['home', 'play', 'done'].forEach(x => { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
+function nextQ(){
+  clearInterval(timerId);
+  if (R.i >= R.items.length) return finish();
+  const id = R.items[R.i];
+  const q = R.q = build(R.ex, id, R.lvl);
+  R.answered = false;
+  $('count').textContent = (R.i + 1) + '/' + R.items.length;
+  $('fill').style.width = (R.i / R.items.length * 100) + '%';
+  $('ask').textContent = q.ask || '';
+  $('chart').hidden = !q.chart; if (q.chart) $('chart').innerHTML = q.chart;
+  const p = $('prompt'); p.className = 'prompt' + (q.promptClass ? ' ' + q.promptClass : '');
+  if (q.html) p.innerHTML = q.prompt; else p.textContent = q.prompt || '';
+  p.hidden = !q.prompt;
+  $('hint').hidden = true;
+  $('speak').hidden = !q.say;
+  $('fb').hidden = true;
+  const box = $('opts'); box.innerHTML = ''; box.hidden = q.type !== 'mcq';
+  box.className = 'opts' + (q.col || (q.options || []).some(o => o.length > 26) ? ' col' : '');
+  if (q.type === 'mcq') {
+    q.options.forEach(o => { const b = document.createElement('button'); b.textContent = o; b.addEventListener('click', () => answer(o, b)); box.appendChild(b); });
+    $('mainBtn').hidden = true;
+  } else {
+    $('typebox').hidden = false; const inp = $('typeIn'); inp.value = ''; inp.disabled = false;
+    $('mainBtn').hidden = false; $('mainBtn').textContent = 'Check';
+    setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch(e){} }, 60);
+  }
+  if (q.type === 'mcq') $('typebox').hidden = true;
+  if (q.say && q.auto) speak(q.say, true);
+  // timer at Exam level
+  $('timerWrap').hidden = R.lvl !== 2;
+  if (R.lvl === 2) {
+    const total = q.type === 'type' ? 25000 : 15000, t0 = Date.now();
+    $('timerBar').style.width = '100%';
+    timerId = setInterval(() => {
+      const left = Math.max(0, 1 - (Date.now() - t0) / total);
+      $('timerBar').style.width = (left * 100) + '%';
+      if (left <= 0) { clearInterval(timerId); answer(null, null, true); }
+    }, 100);
+  }
+}
+function answer(choice, btn, timeout){
+  if (R.answered) return;
+  R.answered = true; clearInterval(timerId);
+  const q = R.q, id = R.items[R.i];
+  let ok = false, nearMsg = '';
+  if (q.type === 'mcq') {
+    ok = choice === q.answer;
+    $('opts').querySelectorAll('button').forEach(b => { b.disabled = true; if (b.textContent === q.answer) b.classList.add('right'); });
+    if (btn && !ok) btn.classList.add('wrong');
+  } else {
+    const typed = norm($('typeIn').value);
+    $('typeIn').disabled = true;
+    ok = !!typed && q.accept.some(a => norm(a) === typed);
+    if (!ok && typed && q.near) {
+      let best = null, bd = 99;
+      q.accept.forEach(a => { const d = editDist(typed, norm(a)); if (d < bd) { bd = d; best = a; } });
+      if (best && bd <= (best.length <= 5 ? 1 : 2)) nearMsg = 'Nearly! Check the spelling: ' + best;
+    }
+  }
+  const s = st(R.ex, id); ok ? s.r++ : s.w++; save();
+  if (ok) { R.score++; sfx.right(); } else { sfx.wrong(); R.mistakes.push({ q: q.html ? $('prompt').textContent.replace(/\s+/g, ' ') : (q.prompt || q.ask), a: q.show || q.answer }); }
+  const fbR = $('fbR');
+  fbR.className = 'r ' + (ok ? 'ok' : 'no');
+  fbR.textContent = ok ? pick(['Correct!', 'Nice one!', 'Spot on!', 'Yes!']) : timeout ? "Time's up! Answer: " + (q.show || q.answer) : nearMsg || (q.type === 'type' ? 'Answer: ' + q.show : 'Not quite');
+  $('fbX').textContent = q.explain || '';
+  $('fb').hidden = false;
+  if (q.type === 'type' && ok && q.show && norm(q.show) !== norm($('typeIn').value)) $('fbX').textContent = 'Also accepted: ' + q.show + (q.explain ? '. ' + q.explain : '');
+  if (q.say && R.ex === 'spelling') speak(q.say);
+  $('mainBtn').hidden = false; $('mainBtn').textContent = R.i + 1 >= R.items.length ? 'See score' : 'Next';
+  $('mainBtn').focus({ preventScroll: true });
+}
+$('mainBtn').addEventListener('click', () => { if (!R.answered) answer(); else { R.i++; nextQ(); } });
+$('typeIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('mainBtn').click(); } });
+$('speak').addEventListener('click', () => { if (R && R.q) speak(R.q.say); });
+function finish(){
+  clearInterval(timerId);
+  $('fill').style.width = '100%';
+  $('doneTitle').textContent = $('exTitle').textContent + ' · ' + LEVELS[R.lvl][0];
+  $('score').textContent = R.score + '/' + R.items.length;
+  const pct = R.score / R.items.length;
+  $('scoreMsg').textContent = pct === 1 ? 'Perfect round! Try the next level up.' : pct >= .8 ? 'Strong work.' : pct >= .5 ? 'Good effort. Missed ones will come back more often.' : 'Tough round. Missed ones will come back more often.';
+  const m = $('mist'); m.innerHTML = '';
+  m.hidden = !R.mistakes.length;
+  R.mistakes.forEach(x => { const d = document.createElement('div'); d.innerHTML = esc(x.q) + '<br><b>' + esc(x.a) + '</b>'; m.appendChild(d); });
+  show('done'); sfx.done();
+}
+$('again').addEventListener('click', () => startRound(R.ex));
+[$('homeBtn'), $('homeBtn2'), $('againHome')].forEach(b => b.addEventListener('click', () => { clearInterval(timerId); try { speechSynthesis.cancel(); } catch(e){} renderHome(); show('home'); }));
+
+// ---------- home ----------
+function renderHome(){
+  const lv = $('levels'); lv.innerHTML = '';
+  LEVELS.forEach(([n, d], i) => { const b = document.createElement('button'); b.innerHTML = esc(n) + '<small>' + esc(d) + '</small>'; b.setAttribute('aria-pressed', data.level === i); b.addEventListener('click', () => { data.level = i; save(); renderHome(); }); lv.appendChild(b); });
+  const t = $('tiles'); t.innerHTML = '';
+  EXERCISES.forEach(([label, list]) => {
+    const l = document.createElement('div'); l.className = 'glbl'; l.textContent = label; t.appendChild(l);
+    const g = document.createElement('div'); g.className = 'tgrid';
+    list.forEach(([k, name, desc]) => {
+      const S = Object.values(data.stats[k] || {}), r = S.reduce((a, s) => a + s.r, 0), w = S.reduce((a, s) => a + s.w, 0);
+      const total = k === 'charts' ? Object.keys(SHAPES).length : DATA[k].length;
+      const b = document.createElement('button'); b.className = 'tile';
+      b.innerHTML = `<b>${esc(name)}</b><span class="d">${esc(desc)}</span><span class="p">${r + w ? Math.round(r / (r + w) * 100) + '% correct · ' : ''}${S.length} of ${total} practised</span>`;
+      b.addEventListener('click', () => startRound(k));
+      g.appendChild(b);
+    });
+    t.appendChild(g);
+  });
+  $('fxBtn').textContent = 'Sounds: ' + (fxOn ? 'on' : 'off');
+  voiceLabel();
+}
+renderHome();
+</script>
+</body>
+</html>
