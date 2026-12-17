@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Thai: Intermediate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F2F4EF; --surface:#FFFFFF; --ink:#1F2A2E; --muted:#5E6B6C; --line:#D8DED8;
+  --accent:#C9860A; --good:#2F7D6B; --bad:#B3474F; --gold:#C9860A;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --thai:"Sarabun","Thonburi","Tahoma","Noto Sans Thai Looped","Leelawadee UI",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#15201F; --surface:#1E2B2A; --ink:#E9EFEC; --muted:#9FB0AD; --line:#2E3E3C;
+    --accent:#F0B23A; --good:#5BB89F; --bad:#E07A80; --gold:#F0B23A;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+.th{font-family:var(--thai)}
+.wrap{max-width:620px;margin:0 auto;min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.back2{color:var(--muted);text-decoration:none;font:600 15px var(--font)}
+h1{font-size:32px;margin:6px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px}
+.levels button{border:0;background:none;color:var(--ink);border-radius:12px;padding:10px 4px;font:700 15px var(--font);cursor:pointer;line-height:1.2}
+.levels button small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.levels button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.levels button[aria-pressed="true"] small{color:var(--bg);opacity:.75}
+.glbl{font:700 12px var(--font);letter-spacing:.08em;color:var(--muted);margin:22px 0 10px;text-transform:uppercase}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;cursor:pointer;font-family:var(--font)}
+.tile:active{transform:scale(.985)}
+.tile b{display:block;font-size:16px;margin-bottom:3px;line-height:1.25}
+.tile .d{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.tile .p{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+.foot{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:26px}
+.pill{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;font:600 14px var(--font);cursor:pointer}
+.topbar{display:flex;align-items:center;gap:10px}
+.homebtn{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:700 15px var(--font);cursor:pointer}
+.dtitle{font:750 18px var(--font);flex:1}
+.count{font:700 15px var(--font);color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
+.timer{height:4px;border-radius:2px;overflow:hidden;margin-top:6px}
+.timer span{display:block;height:100%;width:100%;background:var(--bad)}
+.qarea{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+.ask{font:600 14px var(--font);color:var(--muted);text-align:center;margin:0 0 10px}
+.prompt{font-size:clamp(28px,8vw,42px);font-weight:700;text-align:center;line-height:1.35;margin:0}
+.prompt.th{font-size:clamp(40px,12vw,64px)}
+.prompt.th.s{font-size:clamp(28px,8vw,40px)}
+.prompt.en{font-size:24px;font-weight:650;line-height:1.35}
+.sound{text-align:center;color:var(--accent);font:600 20px var(--font);margin:8px 0 0}
+.listen{align-self:center;width:110px;height:110px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.speak{align-self:center;margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:600 15px var(--font);cursor:pointer}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.opts.col{grid-template-columns:1fr}
+.opts button{background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 10px;font:600 17px var(--font);cursor:pointer;line-height:1.3;min-height:58px}
+.opts button .th{font-size:24px;font-weight:600;display:block}
+.opts button small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+.opts button.right{background:var(--good);border-color:var(--good);color:#fff}
+.opts button.right small{color:#fff}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.opts button:disabled{cursor:default}
+.built{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:center;padding:8px 0;margin-top:18px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{font-family:var(--thai);font-size:24px;font-weight:600;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:6px 12px;cursor:pointer}
+.chip.used{visibility:hidden}
+.built .chip{border-color:var(--accent)}
+.fb{margin-top:16px;text-align:center}
+.fb .r{font:750 20px var(--font);margin:0}
+.fb .r.ok{color:var(--good)} .fb .r.no{color:var(--bad)}
+.fb .x{margin:8px 0 0;font-size:17px;line-height:1.45}
+.fb .x .th{font-size:24px;font-weight:600}
+.fb .x .s{color:var(--accent);font-weight:600}
+.fb .x .m{color:var(--muted)}
+.btn{width:100%;border:0;border-radius:16px;padding:17px 4px;font:700 17px var(--font);cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+.end{text-align:center}
+.big{font-size:64px;font-weight:800;margin:10px 0 0;letter-spacing:-.03em}
+.mist{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin:18px 0}
+.mist div{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+.mist div:last-child{border-bottom:0}
+.mist .th{font-size:20px;font-weight:600}
+.mist .s{color:var(--accent)}
+.row2{display:flex;gap:10px;margin-top:8px}
+.row2 .btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="home">
+  <a class="back2" href="./">‹ All apps</a>
+  <h1>Thai: Intermediate</h1>
+  <p class="sub">Rounds of 10. Pick a level, then a section.</p>
+  <div class="levels" id="levels"></div>
+  <div id="tiles"></div>
+  <div class="foot">
+    <button class="pill" id="fxBtn">Sounds: on</button>
+    <button class="pill" id="voiceBtn">Voice</button>
+  </div>
+</div>
+
+<div class="wrap" id="play" hidden>
+  <div class="topbar"><button class="homebtn" id="homeBtn">‹ Home</button><span class="dtitle" id="exTitle"></span><span class="count" id="count"></span></div>
+  <div class="bar"><span id="fill"></span></div>
+  <div class="timer" id="timerWrap" hidden><span id="timerBar"></span></div>
+  <div class="qarea">
+    <p class="ask" id="ask"></p>
+    <button class="listen" id="listen" hidden aria-label="Play again">
+      <svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <p class="prompt" id="prompt"></p>
+    <p class="sound" id="sound" hidden></p>
+    <button class="speak" id="speak" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Hear it
+    </button>
+    <div class="opts" id="opts"></div>
+    <div id="builder" hidden><div class="built" id="built"></div><div class="bank" id="bank"></div></div>
+    <div class="fb" id="fb" hidden><p class="r" id="fbR"></p><p class="x" id="fbX"></p></div>
+  </div>
+  <button class="btn" id="mainBtn" hidden>Next</button>
+</div>
+
+<div class="wrap" id="done" hidden>
+  <div class="topbar"><button class="homebtn" id="homeBtn2">‹ Home</button><span class="dtitle" id="doneTitle"></span></div>
+  <div class="end"><p class="big" id="score"></p><p class="sub" id="scoreMsg"></p></div>
+  <div class="mist" id="mist"></div>
+  <div class="row2"><button class="btn alt" id="againHome">Home</button><button class="btn" id="again">Play again</button></div>
+</div>
+
+<script>
+const DATA = {"decks": [{"key": "verbs", "name": "Verbs", "desc": "The everyday action words", "group": "Words: the building blocks", "kind": "words", "items": [["เอา", "ao", "take / want (a thing)"], ["ให้", "hâi", "give / let"], ["ใช้", "chái", "use"], ["หา", "hǎa", "look for"], ["เจอ", "joe", "meet / find"], ["รู้", "rúu", "know (a fact)"], ["รู้จัก", "rúu-jàk", "know (a person or place)"], ["เข้าใจ", "khâo-jai", "understand"], ["คิด", "khít", "think"], ["ชอบ", "chôop", "like"], ["รัก", "rák", "love"], ["อยาก", "yàak", "want to"], ["ต้องการ", "tông-gaan", "need"], ["ลืม", "leum", "forget"], ["จำ", "jam", "remember"], ["เริ่ม", "rôem", "start"], ["หยุด", "yùt", "stop"], ["เปิด", "pòet", "open / turn on"], ["ปิด", "pìt", "close / turn off"], ["ซื้อ", "séu", "buy"], ["ขาย", "khǎai", "sell"], ["จ่าย", "jàai", "pay"], ["ยืม", "yeum", "borrow"], ["คืน", "kheun", "give back"], ["ส่ง", "sòng", "send"], ["รับ", "ráp", "receive / pick up"], ["เรียก", "rîak", "call (someone)"], ["โทร", "thoo", "phone"], ["บอก", "bòok", "tell"], ["ถาม", "thǎam", "ask"], ["ตอบ", "tòop", "answer"], ["พูด", "phûut", "speak"], ["คุย", "khui", "chat"], ["ฟัง", "fang", "listen"], ["ได้ยิน", "dâai-yin", "hear"], ["ดู", "duu", "watch / look"], ["เห็น", "hěn", "see"], ["อ่าน", "àan", "read"], ["เขียน", "khǐan", "write"], ["เรียน", "rian", "study"], ["สอน", "sǒon", "teach"], ["ทำงาน", "tham-ngaan", "work"], ["พัก", "phák", "rest / stay"], ["นอน", "noon", "sleep / lie down"], ["ตื่น", "tèun", "wake up"], ["อาบน้ำ", "àap-náam", "shower"], ["แต่งตัว", "tàeng-tua", "get dressed"], ["ล้าง", "láang", "wash"], ["ทำอาหาร", "tham aa-hǎan", "cook"], ["เดิน", "doen", "walk"], ["วิ่ง", "wîng", "run"], ["ขับรถ", "khàp rót", "drive"], ["ขึ้น", "khêun", "go up / get on"], ["ลง", "long", "go down / get off"], ["ถึง", "thěung", "arrive / reach"], ["กลับ", "glàp", "go back"], ["รอ", "roo", "wait"], ["ช่วย", "chûay", "help"], ["เล่น", "lên", "play"], ["ร้องเพลง", "róong-phleeng", "sing"], ["เต้น", "tên", "dance"], ["ยิ้ม", "yím", "smile"], ["หัวเราะ", "hǔa-ró", "laugh"], ["ร้องไห้", "róong-hâi", "cry"], ["เลือก", "lêuak", "choose"], ["ลอง", "loong", "try"], ["เปลี่ยน", "plìan", "change"], ["ซ่อม", "sôom", "repair"], ["เช่า", "châo", "rent"], ["จอง", "joong", "book / reserve"], ["ย้าย", "yáai", "move (house)"], ["แต่งงาน", "tàeng-ngaan", "get married"], ["เกิด", "gòet", "be born"], ["ขอ", "khǒo", "ask for"], ["ทิ้ง", "thíng", "throw away"], ["เก็บ", "gèp", "keep / tidy / collect"], ["พา", "phaa", "take (someone)"], ["ตัดสินใจ", "tàt-sǐn-jai", "decide"], ["พยายาม", "phá-yaa-yaam", "try hard"], ["อธิบาย", "à-thí-baai", "explain"], ["ประสบการณ์", "pra-sòp-gan", "experience"], ["ปัญหา", "pan-hǎ", "problem"], ["แก้ไข", "gâe-khǎi", "fix / solve"], ["แนะนำ", "náe-nam", "recommend / introduce"], ["ตั้งใจ", "tâng-jai", "intend / pay attention"], ["สำเร็จ", "sǎm-rèt", "succeed"], ["ยอมรับ", "yom-ráp", "accept / admit"], ["ปฏิเสธ", "pà-tì-sèt", "refuse / deny"], ["เชื่อ", "chêua", "believe"], ["สงสัย", "sǒng-sǎi", "doubt / wonder"], ["สังเกต", "sǎng-gèt", "notice"], ["เตรียม", "triam", "prepare"], ["วางแผน", "wang-phǎen", "plan"], ["นัด", "nát", "appointment / arrange to meet"], ["ยกเลิก", "yók-lôek", "cancel"], ["เลื่อน", "lêuan", "postpone"], ["เสร็จ", "sèt", "finished"], ["ตรวจ", "trùat", "check / examine"], ["ทำความสะอาด", "tham khwam sa-àt", "clean (verb)"], ["ซักผ้า", "sák-phâ", "do the laundry"], ["หาย", "hǎi", "disappear / get better"], ["ตก", "tòk", "fall / drop"], ["แตก", "tàek", "break / shatter"], ["เสีย", "sǐa", "broken / gone off"], ["ต่อ", "tòr", "continue / connect"], ["จบ", "jòp", "end / finish"], ["ชนะ", "chá-ná", "win"], ["แพ้", "pháe", "lose / be allergic"], ["ฝึก", "fèuk", "practise"], ["แปล", "plae", "translate / mean"], ["ออกเสียง", "òk sǐang", "pronounce"]]}, {"key": "adjectives", "name": "Adjectives", "desc": "Describing people, food and things", "group": "Words: the building blocks", "kind": "words", "items": [["ดี", "dee", "good"], ["สวย", "sǔay", "beautiful"], ["หล่อ", "lòo", "handsome"], ["น่ารัก", "nâa-rák", "cute"], ["ใหญ่", "yài", "big"], ["เล็ก", "lék", "small"], ["สูง", "sǔung", "tall / high"], ["เตี้ย", "tîa", "short (height)"], ["ยาว", "yaao", "long"], ["สั้น", "sân", "short (length)"], ["อ้วน", "ûan", "fat"], ["ผอม", "phǒom", "thin"], ["แก่", "gàe", "old (people)"], ["ใหม่", "mài", "new"], ["เก่า", "gào", "old (things)"], ["ร้อน", "róon", "hot"], ["หนาว", "nǎao", "cold (weather)"], ["เย็น", "yen", "cool / cold"], ["อุ่น", "ùn", "warm"], ["แพง", "phaeng", "expensive"], ["ถูก", "thùuk", "cheap / correct"], ["ง่าย", "ngâai", "easy"], ["ยาก", "yâak", "difficult"], ["เร็ว", "reo", "fast"], ["ช้า", "cháa", "slow"], ["ใกล้", "glâi", "near"], ["ไกล", "glai", "far"], ["สะอาด", "sà-àat", "clean"], ["สกปรก", "sòk-gà-pròk", "dirty"], ["หนัก", "nàk", "heavy"], ["เบา", "bao", "light (weight)"], ["ว่าง", "wâang", "free / empty"], ["ยุ่ง", "yûng", "busy"], ["เงียบ", "ngîap", "quiet"], ["ดัง", "dang", "loud / famous"], ["สนุก", "sà-nùk", "fun"], ["น่าเบื่อ", "nâa-bèua", "boring"], ["อร่อย", "à-ròi", "delicious"], ["เผ็ด", "phèt", "spicy"], ["หวาน", "wǎan", "sweet"], ["เปรี้ยว", "prîao", "sour"], ["เค็ม", "khem", "salty"], ["ขม", "khǒm", "bitter"], ["จืด", "jèut", "bland"], ["สำคัญ", "sǎm-khan", "important"], ["จริง", "jing", "real / true"], ["ผิด", "phìt", "wrong"], ["พร้อม", "phróom", "ready"], ["แข็งแรง", "khǎeng-raeng", "strong / healthy"], ["สบาย", "sà-baai", "comfortable / well"], ["ใจดี", "jai-dee", "kind"], ["ขี้เกียจ", "khîi-gìat", "lazy"], ["ขยัน", "khà-yǎn", "hard-working"], ["ฉลาด", "chà-làat", "clever"], ["ตลก", "tà-lòk", "funny"], ["เก่ง", "gèng", "skilful / good at"], ["อันตราย", "an-tà-raai", "dangerous"], ["ปลอดภัย", "plòot-phai", "safe"], ["มืด", "mêut", "dark"], ["สว่าง", "sà-wàang", "bright"], ["น้ำหนัก", "nám-nàk", "weight"], ["หน้าตา", "nâ-ta", "looks / appearance"], ["นิสัย", "ní-sǎi", "personality / habit"], ["จริงจัง", "jing-jang", "serious"], ["ซื่อสัตย์", "sêu-sàt", "honest"], ["เห็นแก่ตัว", "hěn-gàe-tua", "selfish"]]}, {"key": "emotions", "name": "Emotions & feelings", "desc": "How you feel, and how to say it", "group": "Words: the building blocks", "kind": "words", "items": [["ดีใจ", "dee-jai", "glad / happy"], ["เสียใจ", "sǐa-jai", "sad / sorry"], ["มีความสุข", "mee khwam-sùk", "happy (content)"], ["เศร้า", "sâo", "sad"], ["โกรธ", "gròt", "angry"], ["กลัว", "glua", "afraid"], ["เบื่อ", "bèua", "bored"], ["ตื่นเต้น", "tèun-tên", "excited"], ["กังวล", "gang-won", "worried"], ["เครียด", "khrîat", "stressed"], ["เหงา", "ngǎo", "lonely"], ["อาย", "ai", "shy / embarrassed"], ["แปลกใจ", "plàek-jai", "surprised"], ["ผิดหวัง", "phìt-wǎng", "disappointed"], ["ภูมิใจ", "phum-jai", "proud"], ["สบายใจ", "sa-bai-jai", "at ease / relieved"], ["ใจเย็น", "jai-yen", "calm / patient"], ["ใจร้อน", "jai-rón", "impatient"], ["หงุดหงิด", "ngùt-ngìt", "irritable"], ["รำคาญ", "ram-khan", "annoyed"], ["ความรู้สึก", "khwam rú-sèuk", "feeling"], ["คิดถึง", "khít-thěung", "miss (someone)"], ["เกลียด", "glìat", "hate"], ["อิจฉา", "ìt-chǎa", "jealous / envious"], ["หึง", "hěung", "jealous (in a relationship)"], ["งง", "ngong", "confused"], ["ประทับใจ", "prà-tháp-jai", "impressed"], ["โล่งใจ", "lôong-jai", "relieved"], ["มั่นใจ", "mân-jai", "confident"], ["ท้อ", "thóo", "discouraged"], ["เป็นห่วง", "pen-hùang", "worried about (someone)"], ["หิว", "hǐu", "hungry"], ["ง่วง", "ngûang", "sleepy"], ["เหนื่อย", "nèuay", "tired"], ["อิ่ม", "ìm", "full (after eating)"]]}, {"key": "particles", "name": "Questions & particles", "desc": "ไหม, เลย, นะ, หรอก and question words", "group": "Words: the building blocks", "kind": "words", "items": [["อะไร", "à-rai", "what"], ["ใคร", "khrai", "who"], ["ที่ไหน", "thîi-nǎi", "where"], ["เมื่อไหร่", "mêua-rài", "when"], ["ทำไม", "tham-mai", "why"], ["ยังไง", "yang-ngai", "how"], ["เท่าไหร่", "thâo-rài", "how much"], ["กี่", "gìi", "how many"], ["อันไหน", "an-nǎi", "which one"], ["ไหม", "mái", "yes/no question word"], ["หรือเปล่า", "rěu-plào", "…or not?"], ["หรือยัง", "rěu-yang", "…yet?"], ["ใช่ไหม", "châi-mái", "right? / isn't it?"], ["นะ", "ná", "softener: OK? / you know"], ["ครับ", "khráp", "polite ending (man)"], ["ค่ะ", "khâ", "polite ending (woman, statement)"], ["คะ", "khá", "polite ending (woman, question)"], ["จ้ะ", "jâ", "friendly \"yes\" / softener"], ["เลย", "loei", "at all / really / go ahead"], ["หรอก", "ròok", "not really (softens a \"no\")"], ["สิ", "sì", "go on! (urging)"], ["เถอะ", "thòe", "let's / come on"], ["ล่ะ", "lâ", "what about…?"], ["เหรอ", "rǒe", "really?"], ["แหละ", "làe", "that's it (emphasis)"], ["ด้วย", "dûay", "too / please (in requests)"], ["หน่อย", "nòi", "a bit (softens requests)"], ["ก็", "gôo", "so / then / also"], ["แล้ว", "láeo", "already / and then"], ["ยัง", "yang", "still / not yet"], ["กำลัง", "gam-lang", "in the middle of (-ing)"], ["จะ", "jà", "will / going to"], ["เคย", "khoei", "have ever / used to"], ["ได้", "dâai", "can / got to"], ["สำคัญ", "sǎm-khan", "important"], ["จำเป็น", "jam-pen", "necessary"], ["เป็นไปได้", "pen pai dâi", "possible"], ["แน่นอน", "nâe-non", "certainly"], ["อาจจะ", "àt-ja", "maybe / might"], ["คงจะ", "khong-ja", "probably"], ["เกือบ", "gèuap", "almost"], ["เพิ่ง", "phôeng", "just (recently)"], ["ตลอด", "ta-lòt", "all the time / throughout"], ["บ่อย", "bòi", "often"], ["ไม่ค่อย", "mâi khôi", "not very / rarely"], ["ทันที", "than-thee", "immediately"], ["ในที่สุด", "nai thêe-sùt", "finally"]]}, {"key": "classifiers", "name": "Classifiers", "desc": "Two cats = แมวสองตัว", "group": "Words: the building blocks", "kind": "clf", "items": [["เพื่อน", "phêuan", "friend", "friends", "คน", "khon"], ["ครู", "khruu", "teacher", "teachers", "คน", "khon"], ["นักเรียน", "nák-rian", "student", "students", "คน", "khon"], ["แมว", "maeo", "cat", "cats", "ตัว", "tua"], ["หมา", "mǎa", "dog", "dogs", "ตัว", "tua"], ["เสื้อ", "sêua", "shirt", "shirts", "ตัว", "tua"], ["โต๊ะ", "tó", "table", "tables", "ตัว", "tua"], ["เก้าอี้", "gâo-îi", "chair", "chairs", "ตัว", "tua"], ["หนังสือ", "nǎng-sěu", "book", "books", "เล่ม", "lêm"], ["สมุด", "sà-mùt", "notebook", "notebooks", "เล่ม", "lêm"], ["รถ", "rót", "car", "cars", "คัน", "khan"], ["ร่ม", "rôm", "umbrella", "umbrellas", "คัน", "khan"], ["บ้าน", "bâan", "house", "houses", "หลัง", "lǎng"], ["โทรศัพท์", "thoo-rá-sàp", "phone", "phones", "เครื่อง", "khrêuang"], ["คอมพิวเตอร์", "khom-phiu-tôe", "computer", "computers", "เครื่อง", "khrêuang"], ["กระเป๋า", "grà-pǎo", "bag", "bags", "ใบ", "bai"], ["ตั๋ว", "tǔa", "ticket", "tickets", "ใบ", "bai"], ["ส้ม", "sôm", "orange", "oranges", "ลูก", "lûuk"], ["ลูกบอล", "lûuk-bon", "ball", "balls", "ลูก", "lûuk"], ["ไข่", "khài", "egg", "eggs", "ฟอง", "foong"], ["กาแฟ", "gaa-fae", "coffee", "coffees (cups)", "แก้ว", "gâeo"], ["เบียร์", "bia", "beer", "beers (bottles)", "ขวด", "khùat"], ["ข้าวผัด", "khâao-phàt", "fried rice", "plates of fried rice", "จาน", "jaan"], ["ก๋วยเตี๋ยว", "gǔay-tǐao", "noodle soup", "bowls of noodles", "ชาม", "chaam"], ["ยา", "yaa", "medicine", "pills", "เม็ด", "mét"], ["ดอกไม้", "dòok-mái", "flower", "flowers", "ดอก", "dòok"], ["ต้นไม้", "tôn-mái", "tree", "trees", "ต้น", "tôn"], ["รองเท้า", "roong-tháao", "shoes", "pairs of shoes", "คู่", "khûu"], ["กระดาษ", "grà-dàat", "paper", "sheets of paper", "แผ่น", "phàen"], ["เค้ก", "khéek", "cake", "pieces of cake", "ชิ้น", "chín"], ["ปากกา", "pàak-gaa", "pen", "pens", "ด้าม", "dâam"], ["ข้าวมันไก่", "khâao-man-gài", "chicken rice", "portions of chicken rice", "ที่", "thîi"], ["ห้อง", "hông", "room", "rooms", "ห้อง", "hông"]]}, {"key": "speech", "name": "Everyday speech", "desc": "The glue words of real conversation", "group": "Words: by topic", "kind": "words", "items": [["งั้น", "ngán", "so / in that case"], ["ถ้างั้น", "thâ ngán", "then, in that case"], ["แล้วก็", "láeo gôr", "and then"], ["เพราะว่า", "phrór wâ", "because"], ["ดังนั้น", "dang nán", "therefore"], ["แต่ว่า", "tàe wâ", "but"], ["หรือว่า", "rěu wâ", "or / or is it that"], ["คือ", "kheu", "is / that is / well..."], ["คือว่า", "kheu wâ", "the thing is..."], ["แบบว่า", "bàep wâ", "like... / kind of"], ["ที่จริง", "thêe jing", "actually"], ["จริงๆ", "jing jing", "really / truly"], ["อีกอย่าง", "èek yàng", "besides / another thing"], ["ว่าแต่", "wâ tàe", "by the way"], ["เช่น", "chên", "for example / such as"], ["ยังไงก็ตาม", "yang-ngai gôr tam", "anyway / however"], ["อย่างน้อย", "yàng nói", "at least"], ["ประมาณ", "pra-man", "about / roughly"], ["แค่", "khâe", "only / just"], ["เหมือน", "měuan", "like / similar to"], ["เหมือนกัน", "měuan gan", "the same / me too"], ["ทั้งหมด", "tháng mòt", "all / everything"], ["ทุกอย่าง", "thúk yàng", "everything"], ["ทุกคน", "thúk khon", "everyone"], ["บางที", "bang thee", "maybe / sometimes"], ["บางคน", "bang khon", "some people"], ["อีกครั้ง", "èek khráng", "again / once more"], ["ต่อไป", "tòr pai", "next / from now on"], ["หลังจากนั้น", "lǎng jàk nán", "after that"], ["ตอนที่", "ton thêe", "when (at the time)"], ["เมื่อ", "mêua", "when"], ["ทีนี้", "thee née", "now then"], ["ตรงนี้", "trong née", "right here"], ["ตรงนั้น", "trong nán", "right there"], ["ที่นี่", "thêe nêe", "here"], ["ที่นั่น", "thêe nân", "there"], ["ยังไง", "yang-ngai", "how"], ["ไง", "ngai", "how / hey (casual)"], ["อันไหน", "an nǎi", "which one"], ["เรื่อง", "rêuang", "matter / story / about"], ["อะไรก็ได้", "a-rai gôr dâi", "anything is fine"], ["ไม่เคย", "mâi khoei", "never (have)"], ["เคย", "khoei", "have ever / used to"], ["กำลัง", "gam-lang", "in the middle of (-ing)"], ["ควร", "khuan", "should"], ["น่าจะ", "nâ ja", "probably / should be"], ["อยากให้", "yàk hâi", "want (someone) to"], ["พร้อม", "phróm", "ready"], ["เรียบร้อย", "rîap-rói", "done / all sorted"], ["เสร็จแล้ว", "sèt láeo", "it's done"], ["ตกลง", "tòk-long", "OK / agreed"], ["แน่ใจ", "nâe-jai", "sure"], ["ไม่แน่", "mâi nâe", "not sure / maybe"], ["ระวัง", "ra-wang", "be careful"], ["ใจเย็นๆ", "jai yen yen", "calm down"], ["ช่างมันเถอะ", "châng man thòe", "forget it / never mind"], ["ไม่มีปัญหา", "mâi mee pan-hǎ", "no problem"], ["ไม่จริง", "mâi jing", "not true / no way"], ["จำได้", "jam dâi", "can remember"], ["จำไม่ได้", "jam mâi dâi", "can't remember"], ["บอก", "bòk", "tell"], ["พูดว่า", "phût wâ", "say that"], ["ได้ยิน", "dâi yin", "hear"], ["รู้จัก", "rú-jàk", "know (a person or place)"], ["หมายถึง", "mǎi thěung", "mean"], ["หมายความว่า", "mǎi khwam wâ", "it means that"], ["เข้าใจผิด", "khâo-jai phìt", "misunderstand"], ["ลอง", "long", "try (out)"], ["ดูเหมือน", "du měuan", "seem / look like"], ["เลย", "loei", "at all / really / so"], ["หน่อย", "nòi", "a bit (softens requests)"], ["นะ", "ná", "softener (OK?)"], ["สิ", "sì", "go on (urging)"], ["เถอะ", "thòe", "let's (urging)"], ["เหรอ", "rǒe", "really? (question)"], ["หรอก", "ròk", "not really (softener)"], ["ล่ะ", "lâ", "then? / what about...?"], ["มั้ย", "mái", "question word (casual)"], ["อ้อ", "ôr", "oh, I see"], ["เออ", "oe", "yeah (casual)"], ["เปล่า", "plào", "no / not at all"], ["ไม่ใช่", "mâi châi", "it's not / no"], ["ก็ได้", "gôr dâi", "OK then / fine"], ["ได้เลย", "dâi loei", "sure / go ahead"], ["ไม่ไหว", "mâi wǎi", "can't manage / too much"], ["พอแล้ว", "phor láeo", "that's enough"], ["พอดี", "phor-dee", "just right / as it happens"], ["ยังไม่", "yang mâi", "not yet"], ["เดี๋ยว", "dǐao", "in a moment / hang on"], ["เร็วๆ", "reo reo", "quickly / hurry"], ["ช้าๆ", "chá chá", "slowly"], ["ด้วยกัน", "dûay gan", "together"], ["คนเดียว", "khon diao", "alone"], ["เอง", "eng", "myself / by oneself"], ["ของ", "khǒng", "thing / of (belonging)"], ["อัน", "an", "thing / one"], ["ตัว", "tua", "body / counter for animals and clothes"], ["ครั้ง", "khráng", "time (occasion)"], ["อย่าง", "yàng", "kind / way / like"], ["แบบ", "bàep", "style / type / like"], ["วิธี", "wí-thee", "method / way"], ["ส่วนใหญ่", "sùan yài", "mostly"], ["ค่อนข้าง", "khôn-khâng", "quite / rather"], ["นิดเดียว", "nít diao", "just a little"], ["เยอะ", "yóe", "a lot (casual)"], ["หลาย", "lǎi", "several / many"], ["อื่น", "èun", "other"], ["ตั้งแต่", "tâng-tàe", "since"], ["จนถึง", "jon thěung", "until"], ["แทน", "thaen", "instead"], ["เพื่อ", "phêua", "in order to / for"], ["สำหรับ", "sǎm-ràp", "for"], ["เกี่ยวกับ", "gìao gàp", "about / related to"], ["ถึง", "thěung", "arrive / reach"], ["กลับมา", "glàp ma", "come back"], ["ออกไป", "òk pai", "go out"], ["เข้ามา", "khâo ma", "come in"], ["ขึ้น", "khêun", "go up / get on"], ["ลง", "long", "go down / get off"], ["ผ่าน", "phàn", "pass / through"], ["เดินทาง", "doen-thang", "travel"], ["เที่ยว", "thîao", "go out / travel for fun"], ["พัก", "phák", "rest / stay"], ["นอนหลับ", "non làp", "fall asleep"], ["คุย", "khui", "chat / talk"], ["เล่า", "lâo", "tell (a story)"], ["บ่น", "bòn", "complain"], ["หัวเราะ", "hǔa-rór", "laugh"], ["ร้องไห้", "róng-hâi", "cry"], ["ยิ้ม", "yím", "smile"], ["ทะเลาะ", "tha-lór", "argue"], ["ห่วง", "hùang", "worry about"], ["สนใจ", "sǒn-jai", "be interested"]]}, {"key": "food", "name": "Food", "desc": "Dishes, tastes and ordering", "group": "Words: by topic", "kind": "words", "items": [["อาหารเช้า", "a-hǎn cháo", "breakfast"], ["อาหารกลางวัน", "a-hǎn glang-wan", "lunch"], ["อาหารเย็น", "a-hǎn yen", "dinner"], ["ของหวาน", "khǒng wǎn", "dessert"], ["ของว่าง", "khǒng wâng", "snack"], ["เครื่องดื่ม", "khrêuang dèum", "drink (noun)"], ["น้ำเปล่า", "nám plào", "plain water"], ["น้ำผลไม้", "nám phǒn-la-mái", "fruit juice"], ["น้ำมะพร้าว", "nám ma-phráo", "coconut water"], ["ชาเย็น", "cha yen", "Thai iced tea"], ["กาแฟเย็น", "ga-fae yen", "iced coffee"], ["ข้าวเหนียว", "khâo nǐao", "sticky rice"], ["ข้าวผัด", "khâo phàt", "fried rice"], ["ข้าวต้ม", "khâo tôm", "rice soup"], ["ข้าวมันไก่", "khâo man gài", "chicken rice"], ["ผัดกะเพรา", "phàt ga-phrao", "holy basil stir-fry"], ["ส้มตำ", "sôm-tam", "papaya salad"], ["ต้มยำ", "tôm-yam", "tom yum soup"], ["แกงเขียวหวาน", "gaeng khǐao wǎn", "green curry"], ["ข้าวซอย", "khâo soi", "khao soi (curry noodles)"], ["หมูกระทะ", "mǔ gra-thá", "Thai BBQ hotpot"], ["ไข่ดาว", "khài dao", "fried egg"], ["ไข่เจียว", "khài jiao", "omelette"], ["ผัด", "phàt", "stir-fry"], ["ทอด", "thôt", "deep-fry"], ["ต้ม", "tôm", "boil"], ["ย่าง", "yâng", "grill"], ["นึ่ง", "nêung", "steam"], ["อบ", "òp", "bake / roast"], ["หั่น", "hàn", "slice / chop"], ["ผสม", "pha-sǒm", "mix"], ["ชิม", "chim", "taste (try)"], ["สั่ง", "sàng", "order"], ["จาน", "jan", "plate"], ["ชาม", "cham", "bowl"], ["แก้ว", "gâeo", "glass"], ["ช้อน", "chón", "spoon"], ["ส้อม", "sôm", "fork"], ["ตะเกียบ", "ta-gìap", "chopsticks"], ["มีด", "mêet", "knife"], ["กระดาษทิชชู่", "gra-dàt thít-chu", "tissue"], ["น้ำปลา", "nám pla", "fish sauce"], ["ซีอิ๊ว", "see-íu", "soy sauce"], ["พริก", "phrík", "chilli"], ["กระเทียม", "gra-thiam", "garlic"], ["หัวหอม", "hǔa hǒm", "onion"], ["มะนาว", "ma-nao", "lime"], ["ผักชี", "phàk chee", "coriander"], ["ถั่ว", "thùa", "nuts / beans"], ["เต้าหู้", "tâo-hû", "tofu"], ["อาหารทะเล", "a-hǎn tha-le", "seafood"], ["มังสวิรัติ", "mang-sa-wí-rát", "vegetarian"], ["เจ", "je", "vegan (Thai style)"], ["จืด", "jèut", "bland"], ["ขม", "khǒm", "bitter"], ["มัน", "man", "rich / oily"], ["กรอบ", "gròp", "crispy"], ["นุ่ม", "nûm", "soft / tender"], ["สด", "sòt", "fresh"], ["สุก", "sùk", "cooked / ripe"], ["ดิบ", "dìp", "raw"], ["บูด", "bùt", "gone off"], ["ห่อ", "hò", "wrap / take away"], ["กินที่นี่", "gin thêe-nêe", "eat here"], ["ใส่ถุง", "sài thǔng", "put in a bag"], ["อิ่มแล้ว", "ìm láeo", "I'm full"], ["ร้านข้างทาง", "rán khâng thang", "street stall"], ["แม่ค้า", "mâe-khá", "vendor (woman)"], ["พ่อค้า", "phô-khá", "vendor (man)"]]}, {"key": "time", "name": "Time & dates", "desc": "Days, months and time words", "group": "Words: by topic", "kind": "words", "items": [["วันจันทร์", "wan jan", "Monday"], ["วันอังคาร", "wan ang-khan", "Tuesday"], ["วันพุธ", "wan phút", "Wednesday"], ["วันพฤหัส", "wan phá-réu-hàt", "Thursday"], ["วันศุกร์", "wan sùk", "Friday"], ["วันเสาร์", "wan sǎo", "Saturday"], ["วันอาทิตย์", "wan a-thít", "Sunday"], ["มกราคม", "mók-ga-ra-khom", "January"], ["กุมภาพันธ์", "gum-pha-phan", "February"], ["มีนาคม", "mee-na-khom", "March"], ["เมษายน", "me-sǎ-yon", "April"], ["พฤษภาคม", "phréut-sà-pha-khom", "May"], ["มิถุนายน", "mí-thù-na-yon", "June"], ["กรกฎาคม", "ga-rá-ga-da-khom", "July"], ["สิงหาคม", "sǐng-hǎ-khom", "August"], ["กันยายน", "gan-ya-yon", "September"], ["ตุลาคม", "tù-la-khom", "October"], ["พฤศจิกายน", "phréut-sà-jì-ga-yon", "November"], ["ธันวาคม", "than-wa-khom", "December"], ["ปีหน้า", "pee nâ", "next year"], ["ปีที่แล้ว", "pee thêe-láeo", "last year"], ["อาทิตย์หน้า", "a-thít nâ", "next week"], ["เดือนที่แล้ว", "deuan thêe-láeo", "last month"], ["สุดสัปดาห์", "sùt sàp-da", "weekend"], ["ตอนบ่าย", "ton bài", "afternoon"], ["ตอนเย็น", "ton yen", "evening"], ["เที่ยง", "thîang", "noon"], ["เที่ยงคืน", "thîang-kheun", "midnight"], ["ครึ่ง", "khrêung", "half"], ["หน้าฝน", "nâ fǒn", "rainy season"], ["หน้าหนาว", "nâ nǎo", "cool season"], ["หน้าร้อน", "nâ rón", "hot season"], ["เทศกาล", "thêt-sa-gan", "festival"], ["วันหยุด", "wan yùt", "holiday / day off"]]}, {"key": "people", "name": "People & work", "desc": "Family, jobs and relationships", "group": "Words: by topic", "kind": "words", "items": [["อายุ", "a-yú", "age"], ["วันเกิด", "wan-gòet", "birthday"], ["แต่งงาน", "tàeng-ngan", "marry"], ["งานแต่งงาน", "ngan tàeng-ngan", "wedding"], ["หย่า", "yà", "divorce"], ["แฟน", "faen", "boyfriend / girlfriend"], ["ญาติ", "yât", "relative"], ["ลุง", "lung", "uncle (older than parent)"], ["ป้า", "pâ", "aunt (older than parent)"], ["ปู่", "pù", "grandfather (dad's side)"], ["ย่า", "yâ", "grandmother (dad's side)"], ["ตา", "ta", "grandfather (mum's side)"], ["ยาย", "yai", "grandmother (mum's side)"], ["หลาน", "lǎn", "grandchild / niece / nephew"], ["เพื่อนบ้าน", "phêuan-bân", "neighbour"], ["อาชีพ", "a-chêep", "job / occupation"], ["พยาบาล", "pha-ya-ban", "nurse"], ["ทหาร", "thá-hǎn", "soldier"], ["ตำรวจ", "tam-rùat", "police officer"], ["ทนาย", "thá-nai", "lawyer"], ["วิศวกร", "wít-sà-wa-gon", "engineer"], ["พนักงาน", "phá-nák-ngan", "employee / staff"], ["พนักงานขาย", "phá-nák-ngan khǎi", "salesperson"], ["ผู้จัดการ", "phû-jàt-gan", "manager"], ["เจ้าของ", "jâo-khǒng", "owner"], ["พ่อครัว", "phô-khrua", "cook / chef"], ["คนขับรถ", "khon khàp rót", "driver"], ["ช่าง", "châng", "mechanic / technician"], ["ช่างตัดผม", "châng tàt phǒm", "barber / hairdresser"], ["ชาวนา", "chao-na", "farmer"], ["นักเรียน", "nák-rian", "school student"], ["นักศึกษา", "nák-sèuk-sǎ", "university student"], ["นักธุรกิจ", "nák thú-rá-gìt", "businessperson"], ["ข้าราชการ", "khâ-rât-cha-gan", "civil servant"], ["เภสัชกร", "phe-sàt-cha-gon", "pharmacist"], ["หมอฟัน", "mǒ-fan", "dentist"], ["แม่บ้าน", "mâe-bân", "housekeeper / housewife"], ["เกษียณ", "ga-sǐan", "retired"], ["ว่างงาน", "wâng-ngan", "unemployed"], ["เงินเดือน", "ngoen-deuan", "salary"], ["บริษัท", "bor-ri-sàt", "company"], ["สัมภาษณ์", "sǎm-phât", "interview"]]}, {"key": "town", "name": "Around town", "desc": "Places, directions, money and documents", "group": "Words: by topic", "kind": "words", "items": [["ก่อน", "gòn", "before"], ["หลัง", "lǎng", "after / behind"], ["ระหว่าง", "ra-wàng", "between / during"], ["ข้างใน", "khâng-nai", "inside"], ["ข้างนอก", "khâng-nôk", "outside"], ["ข้างหน้า", "khâng-nâ", "in front"], ["ตรงข้าม", "trong-khâm", "opposite"], ["แถว", "thǎeo", "area / around"], ["ทาง", "thang", "way / route"], ["ซอย", "soi", "lane / side street"], ["สี่แยก", "sèe-yâek", "crossroads"], ["ไฟแดง", "fai-daeng", "traffic light"], ["สะพาน", "sa-phan", "bridge"], ["ห้าง", "hâng", "shopping mall"], ["ร้านขายยา", "rán khǎi ya", "pharmacy"], ["ไปรษณีย์", "prai-sa-nee", "post office"], ["สถานีตำรวจ", "sa-thǎ-nee tam-rùat", "police station"], ["สถานทูต", "sa-thǎn-thût", "embassy"], ["ตรวจคนเข้าเมือง", "trùat khon khâo meuang", "immigration"], ["ราคา", "ra-kha", "price"], ["ส่วนลด", "sùan-lót", "discount"], ["ใบเสร็จ", "bai-sèt", "receipt"], ["เงินสด", "ngoen-sòt", "cash"], ["บัตรเครดิต", "bàt khre-dìt", "credit card"], ["ค่าเช่า", "khâ-châo", "rent (money)"], ["ภาษี", "pha-sěe", "tax"], ["สัญญา", "sǎn-ya", "contract / promise"], ["เอกสาร", "èk-ga-sǎn", "document"], ["หนังสือเดินทาง", "nǎng-sěu doen-thang", "passport"], ["วีซ่า", "wee-sâ", "visa"], ["ที่อยู่", "thêe-yù", "address"], ["เบอร์โทร", "boe-tho", "phone number"]]}, {"key": "health", "name": "Health", "desc": "Symptoms and feeling unwell", "group": "Words: by topic", "kind": "words", "items": [["สุขภาพ", "sùk-kha-phâp", "health"], ["ออกกำลังกาย", "òk gam-lang gai", "exercise"], ["อาการ", "a-gan", "symptom"], ["ไข้", "khâi", "fever"], ["ไอ", "ai", "cough"], ["เจ็บ", "jèp", "hurt / sore"], ["บาดเจ็บ", "bàt-jèp", "injured"], ["อุบัติเหตุ", "u-bàt-tì-hèt", "accident"], ["ปวดหัว", "pùat-hǔa", "headache"], ["ท้องเสีย", "thóng-sǐa", "diarrhoea"], ["คลื่นไส้", "khlêun-sâi", "nauseous"], ["นอนไม่หลับ", "non mâi làp", "can't sleep"]]}, {"key": "ideas", "name": "Ideas & the world", "desc": "Talking about plans, news and life", "group": "Words: by topic", "kind": "words", "items": [["ความหมาย", "khwam-mǎi", "meaning"], ["คำ", "kham", "word"], ["ประโยค", "pra-yòk", "sentence"], ["ตัวอย่าง", "tua-yàng", "example"], ["คำถาม", "kham-thǎm", "question"], ["คำตอบ", "kham-tòp", "answer"], ["ความคิด", "khwam-khít", "idea / thought"], ["เหตุผล", "hèt-phǒn", "reason"], ["ผล", "phǒn", "result"], ["โอกาส", "o-gàt", "chance / opportunity"], ["ความเสี่ยง", "khwam-sìang", "risk"], ["ความจริง", "khwam-jing", "truth"], ["ความลับ", "khwam-láp", "secret"], ["ความรัก", "khwam-rák", "love (noun)"], ["ความสุข", "khwam-sùk", "happiness"], ["ชีวิต", "chee-wít", "life"], ["อนาคต", "a-na-khót", "future"], ["อดีต", "a-dèet", "the past"], ["ปัจจุบัน", "pàt-ju-ban", "present / nowadays"], ["ประเทศ", "pra-thêt", "country"], ["ต่างประเทศ", "tàng pra-thêt", "abroad"], ["ชาวต่างชาติ", "chao tàng-chât", "foreigner"], ["วัฒนธรรม", "wát-tha-na-tham", "culture"], ["ศาสนา", "sàt-sa-nǎ", "religion"], ["ข่าว", "khào", "news"], ["อากาศ", "a-gàt", "weather / air"]]}, {"key": "s_chatting", "name": "Chatting", "desc": "Small talk and getting to know people", "group": "Sentences", "kind": "sent", "items": [["สบาย/ดี/ไหม", "sà-baai dee mái", "How are you?"], ["ช่วงนี้/เป็น/ยังไง/บ้าง", "chûang-níi pen yang-ngai bâang", "How have you been lately?"], ["คุณ/มา/จาก/ไหน", "khun maa jàak nǎi", "Where are you from?"], ["ผม/มา/จาก/ไอร์แลนด์", "phǒm maa jàak ai-laen", "I'm from Ireland"], ["อยู่/เมืองไทย/นาน/แล้ว/เหรอ", "yùu meuang-thai naan láeo rǒe", "Have you been in Thailand long?"], ["ผม/อยู่/ที่นี่/สอง/ปี/แล้ว", "phǒm yùu thîi-nîi sǒong pii láeo", "I've been here two years"], ["คุณ/ทำงาน/อะไร", "khun tham-ngaan à-rai", "What do you do for work?"], ["วันหยุด/ชอบ/ทำ/อะไร", "wan-yùt chôop tham à-rai", "What do you like doing on days off?"], ["ผม/พูด/ไทย/ได้/นิดหน่อย", "phǒm phûut thai dâai nít-nòi", "I can speak a little Thai"], ["ช่วย/พูด/ช้าๆ/หน่อย", "chûay phûut cháa-cháa nòi", "Please speak slowly"], ["คำ/นี้/แปล/ว่า/อะไร", "kham níi plae wâa à-rai", "What does this word mean?"], ["ภาษาไทย/เรียก/ว่า/อะไร", "phaa-sǎa thai rîak wâa à-rai", "What's it called in Thai?"], ["ยินดี/ที่/ได้/รู้จัก", "yin-dee thîi dâai rúu-jàk", "Nice to meet you"], ["ไว้/เจอ/กัน/ใหม่/นะ", "wái joe gan mài ná", "See you again"]]}, {"key": "s_eating", "name": "Eating out", "desc": "Ordering, tastes and paying", "group": "Sentences", "kind": "sent", "items": [["ขอ/เมนู/หน่อย", "khǒo mee-nuu nòi", "Can I have the menu?"], ["มี/อะไร/แนะนำ/ไหม", "mii à-rai náe-nam mái", "What do you recommend?"], ["เอา/อัน/นี้/ครับ", "ao an níi khráp", "I'll have this one"], ["ไม่/เผ็ด/นะ", "mâi phèt ná", "Not spicy, OK?"], ["เผ็ด/นิดหน่อย", "phèt nít-nòi", "A little spicy"], ["ไม่/ใส่/ผักชี", "mâi sài phàk-chii", "No coriander"], ["ขอ/น้ำเปล่า/หนึ่ง/ขวด", "khǒo náam-plào nèung khùat", "One bottle of water, please"], ["ขอ/น้ำแข็ง/ด้วย", "khǒo náam-khǎeng dûay", "Ice too, please"], ["อร่อย/มาก/เลย", "à-ròi mâak loei", "Really delicious"], ["อิ่ม/แล้ว", "ìm láeo", "I'm full"], ["ห่อ/กลับ/บ้าน/ได้/ไหม", "hòo glàp bâan dâai mái", "Can I take it home?"], ["เก็บ/เงิน/ด้วย", "gèp ngoen dûay", "The bill, please"], ["ทั้งหมด/เท่าไหร่", "tháng-mòt thâo-rài", "How much altogether?"], ["จ่าย/ด้วย/บัตร/ได้/ไหม", "jàai dûay bàt dâai mái", "Can I pay by card?"]]}, {"key": "s_shopping", "name": "Shopping", "desc": "Prices, sizes and bargaining", "group": "Sentences", "kind": "sent", "items": [["อัน/นี้/เท่าไหร่", "an níi thâo-rài", "How much is this?"], ["แพง/ไป/หน่อย", "phaeng pai nòi", "It's a bit too expensive"], ["ลด/ได้/ไหม", "lót dâai mái", "Can you give a discount?"], ["มี/สี/อื่น/ไหม", "mii sǐi èun mái", "Do you have other colours?"], ["มี/ไซส์/ใหญ่/กว่า/นี้/ไหม", "mii sai yài gwàa níi mái", "Do you have a bigger size?"], ["ลอง/ได้/ไหม", "loong dâai mái", "Can I try it?"], ["ขอ/ดู/หน่อย", "khǒo duu nòi", "Can I have a look?"], ["เอา/สอง/อัน", "ao sǒong an", "I'll take two"], ["ไม่/เอา/ครับ", "mâi ao khráp", "No thanks"], ["ขอ/ถุง/ด้วย", "khǒo thǔng dûay", "A bag too, please"], ["ไม่/ต้อง/ใส่/ถุง", "mâi tông sài thǔng", "No bag needed"], ["ร้าน/เปิด/กี่/โมง", "ráan pòet gìi moong", "What time does the shop open?"], ["ขอ/คิด/ดู/ก่อน", "khǒo khít duu gòon", "Let me think about it first"]]}, {"key": "s_taxi", "name": "Taxi & directions", "desc": "Getting around", "group": "Sentences", "kind": "sent", "items": [["ไป/สนามบิน/เท่าไหร่", "pai sà-nǎam-bin thâo-rài", "How much to the airport?"], ["ไป/ที่/นี่/ได้/ไหม", "pai thîi nîi dâai mái", "Can you take me here?"], ["เปิด/มิเตอร์/ด้วย", "pòet mí-tôe dûay", "Please use the meter"], ["ตรง/ไป", "trong pai", "Go straight"], ["เลี้ยว/ซ้าย", "líao sáai", "Turn left"], ["เลี้ยว/ขวา", "líao khwǎa", "Turn right"], ["จอด/ตรง/นี้", "jòot trong níi", "Stop right here"], ["ช้า/ลง/หน่อย", "cháa long nòi", "Slow down a bit"], ["อีก/ไกล/ไหม", "ìik glai mái", "Is it much further?"], ["ห้องน้ำ/อยู่/ที่ไหน", "hông-náam yùu thîi-nǎi", "Where's the toilet?"], ["ใกล้/ที่นี่/ไหม", "glâi thîi-nîi mái", "Is it near here?"], ["ใช้/เวลา/กี่/นาที", "chái wee-laa gìi naa-thii", "How many minutes does it take?"], ["รถ/ติด/มาก", "rót tìt mâak", "The traffic is really bad"]]}, {"key": "s_family", "name": "Family & home", "desc": "Talking with family and kids", "group": "Sentences", "kind": "sent", "items": [["มี/พี่น้อง/กี่/คน", "mii phîi-nóong gìi khon", "How many brothers and sisters do you have?"], ["ผม/มี/ลูก/หนึ่ง/คน", "phǒm mii lûuk nèung khon", "I have one child"], ["ลูก/อายุ/เท่าไหร่", "lûuk aa-yú thâo-rài", "How old is your child?"], ["แม่/สบาย/ดี/ไหม", "mâe sà-baai dee mái", "Is your mum well?"], ["กิน/ข้าว/หรือยัง", "gin khâao rěu-yang", "Have you eaten yet?"], ["ไป/อาบน้ำ/ก่อน/นะ", "pai àap-náam gòon ná", "Go and shower first, OK?"], ["ได้/เวลา/นอน/แล้ว", "dâai wee-laa noon láeo", "It's bedtime"], ["ทำ/การบ้าน/เสร็จ/หรือยัง", "tham gaan-bâan sèt rěu-yang", "Have you finished your homework?"], ["อย่า/ลืม/นะ", "yàa leum ná", "Don't forget, OK?"], ["ระวัง/นะ", "rá-wang ná", "Be careful"], ["เก่ง/มาก", "gèng mâak", "Well done"], ["พ่อ/รัก/ลูก/นะ", "phôo rák lûuk ná", "Daddy loves you"], ["คิดถึง/นะ", "khít-thěung ná", "I miss you"], ["พรุ่งนี้/จะ/ไป/เที่ยว/กัน", "phrûng-níi jà pai thîao gan", "Tomorrow we'll go on a trip"]]}, {"key": "s_feelings", "name": "Feelings", "desc": "Saying how you feel", "group": "Sentences", "kind": "sent", "items": [["วันนี้/เหนื่อย/มาก", "wan-níi nèuay mâak", "I'm very tired today"], ["ผม/ไม่/ค่อย/สบาย", "phǒm mâi khôi sà-baai", "I'm not feeling very well"], ["ไม่/ต้อง/ห่วง", "mâi tông hùang", "Don't worry"], ["ใจเย็นๆ/นะ", "jai-yen-yen ná", "Calm down, OK?"], ["ดีใจ/ด้วย/นะ", "dee-jai dûay ná", "I'm happy for you"], ["เสียใจ/ด้วย/นะ", "sǐa-jai dûay ná", "I'm sorry to hear that"], ["ผม/งง/นิดหน่อย", "phǒm ngong nít-nòi", "I'm a bit confused"], ["ตื่นเต้น/มาก/เลย", "tèun-tên mâak loei", "I'm so excited"], ["เบื่อ/แล้ว", "bèua láeo", "I'm bored now"], ["ผม/เป็นห่วง/คุณ", "phǒm pen-hùang khun", "I'm worried about you"], ["ไม่/เป็น/ไร", "mâi pen rai", "It's OK / never mind"], ["โกรธ/เหรอ", "gròot rǒe", "Are you angry?"], ["ขอโทษ/นะ", "khǒo-thôot ná", "Sorry"], ["สนุก/มาก/เลย", "sà-nùk mâak loei", "It was so much fun"]]}, {"key": "s_more", "name": "More sentences", "desc": "Mixed useful sentences", "group": "Sentences", "kind": "sentm", "items": [["ถ้าฝนตก ผมจะอยู่บ้าน", "thâ fǒn tòk, phǒm ja yù bân", "If it rains, I'll stay home"], ["ผมเคยไปภูเก็ต", "phǒm khoei pai phu-gèt", "I've been to Phuket"], ["คุณเคยกินทุเรียนไหม", "khun khoei gin thú-rian mǎi", "Have you ever eaten durian?"], ["ผมยังไม่เคยไป", "phǒm yang mâi khoei pai", "I've never been"], ["ผมกำลังคิดว่าจะไปเที่ยวลาว", "phǒm gam-lang khít wâ ja pai thîao lao", "I'm thinking of going to Laos"], ["พอดีผมไม่ว่าง", "pho-dee phǒm mâi wâng", "Actually, I'm not free"], ["ไม่เป็นไรหรอก", "mâi pen rai ròk", "Oh, it's really nothing"], ["จริงเหรอ", "jing rǒe", "Really?"], ["ใช่ไหม", "châi mǎi", "Right? / Isn't it?"], ["ผมว่าน่าจะดี", "phǒm wâ nâ ja dee", "I think it should be good"], ["ช่วยพูดอีกทีได้ไหม", "chûay phût èek thee dâi mǎi", "Could you say that again?"], ["คำนี้แปลว่าอะไร", "kham née plae wâ a-rai", "What does this word mean?"], ["ภาษาไทยเรียกว่าอะไร", "pha-sǎ thai rîak wâ a-rai", "What's it called in Thai?"], ["เดี๋ยวผมโทรกลับนะ", "dǐao phǒm tho glàp ná", "I'll call you back in a bit"], ["ขอโทษที่มาสาย", "khǒ-thôt thêe ma sǎi", "Sorry I'm late"], ["รถติดมาก", "rót tìt mâk", "The traffic is terrible"], ["ใช้เวลานานเท่าไหร่", "chái we-la nan thâo-rài", "How long does it take?"], ["ประมาณครึ่งชั่วโมง", "pra-man khrêung chûa-mong", "About half an hour"], ["อยากจองโต๊ะสำหรับสี่คน", "yàk jong tó sǎm-ràp sèe khon", "I'd like to book a table for four"], ["ผมแพ้ถั่ว", "phǒm pháe thùa", "I'm allergic to nuts"], ["ไม่ใส่ผงชูรส", "mâi sài phǒng-chu-rót", "No MSG, please"], ["ห่อกลับบ้านได้ไหม", "hò glàp bân dâi mǎi", "Can I take it away?"], ["มีขนาดใหญ่กว่านี้ไหม", "mee kha-nàt yài gwà née mǎi", "Do you have a bigger size?"], ["ลองได้ไหม", "long dâi mǎi", "Can I try it on?"], ["ผมจะคิดดูก่อน", "phǒm ja khít du gòn", "I'll think about it first"], ["ผมปวดหัวตั้งแต่เมื่อวาน", "phǒm pùat hǔa tâng-tàe mêua-wan", "I've had a headache since yesterday"], ["ต้องกินยากี่เม็ด", "tông gin ya gèe mét", "How many tablets should I take?"], ["ผมรู้สึกดีขึ้นแล้ว", "phǒm rú-sèuk dee khêun láeo", "I feel better now"], ["คุณทำงานที่ไหน", "khun tham-ngan thêe-nǎi", "Where do you work?"], ["ผมเป็นพยาบาล", "phǒm pen pha-ya-ban", "I'm a nurse"], ["เขาเพิ่งแต่งงาน", "khǎo phôeng tàeng-ngan", "He / she just got married"], ["ช่วงนี้ยุ่งมาก", "chûang née yûng mâk", "I've been very busy lately"], ["ไม่ได้เจอกันนานเลย", "mâi dâi joe gan nan loei", "Long time no see"], ["คิดถึงนะ", "khít-thěung ná", "I miss you"], ["อย่าลืมนะ", "yà leum ná", "Don't forget, OK?"], ["ไม่ต้องห่วง", "mâi tông hùang", "Don't worry"], ["ตามสบาย", "tam sa-bai", "Make yourself comfortable"], ["แล้วแต่คุณ", "láeo-tàe khun", "It's up to you"], ["ผมไม่แน่ใจ", "phǒm mâi nâe-jai", "I'm not sure"], ["ผมเห็นด้วย", "phǒm hěn dûay", "I agree"], ["ผมไม่เห็นด้วย", "phǒm mâi hěn dûay", "I disagree"], ["มันขึ้นอยู่กับราคา", "man khêun yù gàp ra-kha", "It depends on the price"], ["วันเสาร์นี้ว่างไหม", "wan sǎo née wâng mǎi", "Are you free this Saturday?"], ["เจอกันกี่โมงดี", "joe gan gèe mong dee", "What time shall we meet?"], ["ผมจะไปถึงประมาณหกโมงเย็น", "phǒm ja pai thěung pra-man hòk mong yen", "I'll get there around 6 pm"], ["อากาศเย็นสบาย", "a-gàt yen sa-bai", "The weather is nice and cool"], ["เดือนหน้าผมจะกลับไอร์แลนด์", "deuan nâ phǒm ja glàp ai-laen", "Next month I'm going back to Ireland"], ["ปีใหม่ไปไหน", "pee mài pai nǎi", "Where are you going for New Year?"], ["ขอให้มีความสุขมากๆ", "khǒ hâi mee khwam-sùk mâk mâk", "Wishing you lots of happiness"], ["ยินดีด้วย", "yin-dee dûay", "Congratulations"], ["เสียใจด้วย", "sǐa-jai dûay", "I'm sorry for your loss"], ["เกิดอะไรขึ้น", "gòet a-rai khêun", "What happened?"], ["เป็นอะไรไป", "pen a-rai pai", "What's wrong?"], ["เป็นไงบ้าง", "pen ngai bâng", "How's it going?"], ["ว่าไง", "wâ ngai", "What's up? / What do you say?"], ["มีอะไรเหรอ", "mee a-rai rǒe", "What is it?"], ["ไม่มีอะไร", "mâi mee a-rai", "It's nothing"], ["ผมหมายถึงว่า", "phǒm mǎi thěung wâ", "What I mean is..."], ["หมายความว่ายังไง", "mǎi khwam wâ yang-ngai", "What do you mean?"], ["ผมคิดว่าใช่", "phǒm khít wâ châi", "I think so"], ["ผมไม่คิดอย่างนั้น", "phǒm mâi khít yàng nán", "I don't think so"], ["ใช่แล้ว", "châi láeo", "That's right"], ["ไม่ใช่เหรอ", "mâi châi rǒe", "Isn't it?"], ["ไม่เป็นไรนะ", "mâi pen rai ná", "It's OK, don't worry"], ["เดี๋ยวนะ", "dǐao ná", "Hold on a sec"], ["รอเดี๋ยว", "ro dǐao", "Wait a moment"], ["ไปกันเถอะ", "pai gan thòe", "Let's go"], ["มานี่สิ", "ma nêe sì", "Come here"], ["ช่วยหน่อยได้ไหม", "chûay nòi dâi mǎi", "Can you help me a bit?"], ["เอาไงดี", "ao ngai dee", "What shall we do?"], ["แล้วคุณล่ะ", "láeo khun lâ", "And you?"], ["ผมก็เหมือนกัน", "phǒm gôr měuan gan", "Me too"], ["ผมไม่แน่ใจเหมือนกัน", "phǒm mâi nâe-jai měuan gan", "I'm not sure either"], ["ไม่จริงหรอก", "mâi jing ròk", "That's not true"], ["ไม่เชื่อ", "mâi chêua", "I don't believe it"], ["ดีจัง", "dee jang", "How nice!"], ["เยี่ยมเลย", "yîam loei", "Excellent!"], ["แย่แล้ว", "yâe láeo", "Oh no!"], ["ใจเย็นๆ นะ", "jai yen yen ná", "Calm down, OK?"], ["ไม่ต้องรีบ", "mâi tông rêep", "No need to hurry"], ["ผมต้องไปแล้ว", "phǒm tông pai láeo", "I have to go now"], ["แล้วเจอกัน", "láeo joe gan", "See you later"], ["โชคดีนะ", "chôk dee ná", "Good luck"], ["ฝากด้วยนะ", "fàk dûay ná", "Please take care of it for me"], ["จำได้ไหม", "jam dâi mǎi", "Do you remember?"], ["ผมลืมไปแล้ว", "phǒm leum pai láeo", "I forgot"], ["ไม่เคยได้ยิน", "mâi khoei dâi yin", "Never heard of it"], ["พูดเล่นน่า", "phût lên nâ", "Just kidding"], ["พูดจริงเหรอ", "phût jing rǒe", "Are you serious?"], ["ทำอะไรอยู่", "tham a-rai yù", "What are you doing?"], ["ไปไหนมา", "pai nǎi ma", "Where have you been?"], ["กำลังไป", "gam-lang pai", "I'm on my way"], ["ถึงแล้ว", "thěung láeo", "I've arrived"], ["อีกนานไหม", "èek nan mǎi", "Will it be long?"], ["เอาเลย", "ao loei", "Go for it"]]}], "clfUse": {"คน": "people", "ตัว": "animals, clothes, tables and chairs", "เล่ม": "books and notebooks", "คัน": "vehicles, umbrellas and spoons", "หลัง": "houses and buildings", "เครื่อง": "machines and devices", "ใบ": "bags, tickets, cards and containers", "ลูก": "fruit and balls (round things)", "ฟอง": "eggs", "แก้ว": "drinks by the glass", "ขวด": "drinks by the bottle", "จาน": "food by the plate", "ชาม": "food by the bowl", "เม็ด": "pills and seeds", "ดอก": "flowers (and keys)", "ต้น": "trees and plants", "คู่": "pairs", "แผ่น": "flat sheets: paper, CDs", "ชิ้น": "pieces", "ด้าม": "pens and things with a handle", "ที่": "food portions or servings", "ห้อง": "rooms (the noun repeats)"}};
+const DECKS = {}; DATA.decks.forEach(d => { DECKS[d.key] = d; });
+const LEVELS = [['Warm-up', 'With sound guide'], ['Challenge', 'Thai script only'], ['Exam', 'Listening + timer']];
+const KEY = 'thai-int-v1', ROUND = 10;
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[rnd(a.length)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+const NUMS = [['สอง','sǒong','two'], ['สาม','sǎam','three'], ['สี่','sìi','four'], ['ห้า','hâa','five']];
+
+const store = { get(k){ try { return window['local' + 'Storage'].getItem(k); } catch(e){ return null; } }, set(k, v){ try { window['local' + 'Storage'].setItem(k, v); } catch(e){} } };
+let data = { level: 0, stats: {} };
+try { const s = JSON.parse(store.get(KEY) || 'null'); if (s) data = Object.assign(data, s); } catch(e){}
+const save = () => store.set(KEY, JSON.stringify(data));
+const st = (dk, id) => { data.stats[dk] = data.stats[dk] || {}; return data.stats[dk][id] || (data.stats[dk][id] = { r: 0, w: 0 }); };
+
+// sound effects
+let fxOn = store.get('fx') !== 'off', actx = null;
+function tone(f, d, type, vol, delay){
+  if (!fxOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  } catch(e){}
+}
+const sfx = {
+  tap: () => tone(900, 0.05, 'triangle', 0.07),
+  right: () => { tone(660, 0.14, 'sine', 0.16); tone(990, 0.22, 'sine', 0.16, 0.11); },
+  wrong: () => { tone(220, 0.22, 'square', 0.06); tone(180, 0.28, 'square', 0.06, 0.12); },
+  done: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'sine', 0.14, i * 0.11)); }
+};
+document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && !b.closest('.opts')) sfx.tap(); });
+
+// Thai voice
+let voicePref = store.get('thai-voice');
+function voices(){
+  if (!('speechSynthesis' in window)) return [];
+  const sc = v => (/premium/i.test(v.name) ? 4 : 0) + (/enhanced/i.test(v.name) ? 3 : 0) + (/neural|natural|google/i.test(v.name) ? 2 : 0);
+  return speechSynthesis.getVoices().filter(v => /^th/i.test(v.lang)).sort((a, b) => sc(b) - sc(a));
+}
+const curVoice = () => { const l = voices(); return l.find(v => v.name === voicePref) || l[0] || null; };
+function speak(text, auto){
+  if (!('speechSynthesis' in window) || !text) return;
+  const say = () => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'th-TH'; u.rate = 0.8; const v = curVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.onstart = () => { u._s = true; }; speechSynthesis.speak(u); return u; } catch(e){ return null; } };
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch(e){}
+  const u = say();
+  if (auto) setTimeout(() => { if (u && !u._s && !speechSynthesis.speaking) { try { speechSynthesis.cancel(); } catch(e){} say(); } }, 450);
+}
+function voiceLabel(){ const v = curVoice(); $('voiceBtn').textContent = 'Voice: ' + (v ? v.name : 'phone default') + ' · change'; }
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = voiceLabel; }
+$('voiceBtn').addEventListener('click', () => { const l = voices(); if (!l.length) return; const i = l.indexOf(curVoice()); voicePref = l[(i + 1) % l.length].name; store.set('thai-voice', voicePref); voiceLabel(); speak('สวัสดีครับ'); });
+$('fxBtn').addEventListener('click', () => { fxOn = !fxOn; store.set('fx', fxOn ? 'on' : 'off'); $('fxBtn').textContent = 'Sounds: ' + (fxOn ? 'on' : 'off'); });
+
+// ---------- questions ----------
+const plainThai = s => s.replace(/\//g, '');
+function others(items, id, n, key){
+  const seen = new Set([key(items[id])]), out = [];
+  for (const i of shuffle([...items.keys()])) { if (i === id) continue; const k = key(items[i]); if (seen.has(k)) continue; seen.add(k); out.push(i); if (out.length === n) break; }
+  return out;
+}
+function build(dk, id, lvl){
+  const deck = DECKS[dk], items = deck.items, it = items[id], showS = lvl === 0;
+  if (deck.kind === 'words' || deck.kind === 'sentm') {
+    const [th, snd, en] = it, sent = deck.kind === 'sentm';
+    const mode = lvl === 0 ? pick(['th2en', 'th2en', 'en2th']) : lvl === 1 ? pick(['th2en', 'en2th', 'listen']) : pick(['listen', 'listen', 'en2th']);
+    const reveal = { th, snd, en };
+    if (mode === 'en2th') {
+      const wrong = others(items, id, 3, x => x[0]).map(i => items[i]);
+      const opts = shuffle([it, ...wrong]).map(x => ({ key: x[0], html: `<span class="th">${esc(x[0])}</span>` + (showS ? `<small>${esc(x[1])}</small>` : '') }));
+      return { ask: sent ? 'How do you say this in Thai?' : 'Which is the Thai for…', prompt: en, pClass: 'en', opts, answer: th, col: sent, reveal };
+    }
+    const wrong = others(items, id, 3, x => x[2]).map(i => items[i][2]);
+    const opts = shuffle([en, ...wrong]).map(x => ({ key: x, html: esc(x) }));
+    if (mode === 'listen') return { ask: 'Listen. What does it mean?', listen: true, say: th, opts, answer: en, col: sent, reveal };
+    return { ask: 'What does this mean?', prompt: th, pClass: 'th' + (sent ? ' s' : ''), sound: showS ? snd : '', say: th, opts, answer: en, col: sent, reveal };
+  }
+  if (deck.kind === 'clf') {
+    const [noun, nsnd, en1, enN, clf, csnd] = it, num = pick(NUMS);
+    const allClf = [...new Set(items.map(x => x[4]))].filter(c => c !== clf);
+    const opts = shuffle([clf, ...shuffle(allClf).slice(0, 3)]).map(c => { const s = items.find(x => x[4] === c)[5]; return { key: c, html: `<span class="th">${esc(c)}</span>` + (showS ? `<small>${esc(s)}</small>` : '') }; });
+    const full = noun + num[0] + clf;
+    return { ask: `${num[2]} ${enN}`, prompt: noun + num[0] + ' ___', pClass: 'th s', sound: showS ? `${nsnd} ${num[1]} ___` : '', say: lvl === 2 ? null : null, opts, answer: clf,
+      reveal: { th: full, snd: `${nsnd} ${num[1]} ${csnd}`, en: `${num[2]} ${enN}`, note: `${clf} is used for ${DATA.clfUse[clf] || 'this kind of thing'}.` } };
+  }
+  // segmented sentences
+  const [seg, snd, en] = it, th = plainThai(seg), parts = seg.split('/');
+  const reveal = { th, snd, en };
+  if (lvl === 0) {
+    const wrong = others(items, id, 3, x => x[2]).map(i => items[i][2]);
+    return { ask: 'What does this mean?', prompt: th, pClass: 'th s', sound: snd, say: th, opts: shuffle([en, ...wrong]).map(x => ({ key: x, html: esc(x) })), answer: en, col: true, reveal };
+  }
+  // build the sentence; add one decoy word at Exam level
+  let bank = parts.slice();
+  if (lvl === 2) { const pool = items.flatMap(x => x[0].split('/')).filter(w => !parts.includes(w)); if (pool.length) bank.push(pick(pool)); }
+  return { ask: lvl === 2 ? 'Listen, then build the sentence' : 'Build this sentence in Thai', prompt: lvl === 2 ? '' : en, pClass: 'en', listen: lvl === 2, say: th, builder: { parts, bank: shuffle(bank) }, answer: parts.join(''), reveal };
+}
+
+// ---------- round flow ----------
+let R = null, timerId = null;
+function chooseRound(dk){
+  const ids = [...DECKS[dk].items.keys()];
+  const w = ids.map(i => { const s = (data.stats[dk] || {})[i]; if (!s) return 2; return Math.max(0.25, 1 + 3 * s.w - 1.2 * s.r); });
+  const out = [], n = Math.min(ROUND, ids.length);
+  while (out.length < n) {
+    let t = Math.random() * w.reduce((a, b) => a + b, 0), k = 0;
+    while ((t -= w[k]) > 0 && k < w.length - 1) k++;
+    out.push(ids[k]); ids.splice(k, 1); w.splice(k, 1);
+  }
+  return out;
+}
+function show(id){ ['home', 'play', 'done'].forEach(x => { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
+function startRound(dk){
+  R = { dk, lvl: data.level, items: chooseRound(dk), i: 0, score: 0, mistakes: [] };
+  $('exTitle').textContent = DECKS[dk].name;
+  show('play'); nextQ();
+}
+function nextQ(){
+  clearInterval(timerId);
+  if (R.i >= R.items.length) return finish();
+  const q = R.q = build(R.dk, R.items[R.i], R.lvl);
+  R.answered = false;
+  $('count').textContent = (R.i + 1) + '/' + R.items.length;
+  $('fill').style.width = (R.i / R.items.length * 100) + '%';
+  $('ask').textContent = q.ask;
+  $('listen').hidden = !q.listen;
+  const p = $('prompt'); p.className = 'prompt ' + (q.pClass || ''); p.textContent = q.prompt || ''; p.hidden = !q.prompt;
+  $('sound').hidden = !q.sound; $('sound').textContent = q.sound || '';
+  $('speak').hidden = !q.say || q.listen;
+  $('fb').hidden = true;
+  const box = $('opts'); box.innerHTML = ''; box.hidden = !q.opts;
+  box.className = 'opts' + (q.col ? ' col' : '');
+  if (q.opts) q.opts.forEach(o => { const b = document.createElement('button'); b.innerHTML = o.html; b.dataset.key = o.key; b.addEventListener('click', () => answer(o.key, b)); box.appendChild(b); });
+  $('builder').hidden = !q.builder;
+  if (q.builder) {
+    R.built = [];
+    const bank = $('bank'), built = $('built'); bank.innerHTML = ''; built.innerHTML = '';
+    q.builder.bank.forEach((w, i) => { const c = document.createElement('button'); c.className = 'chip'; c.textContent = w; c.addEventListener('click', () => addChip(i, w, c)); bank.appendChild(c); });
+    $('mainBtn').hidden = false; $('mainBtn').textContent = 'Check'; $('mainBtn').disabled = true;
+  } else $('mainBtn').hidden = true;
+  if (q.listen) speak(q.say, true);
+  $('timerWrap').hidden = R.lvl !== 2;
+  if (R.lvl === 2) {
+    const total = q.builder ? 30000 : 12000, t0 = Date.now();
+    timerId = setInterval(() => { const left = Math.max(0, 1 - (Date.now() - t0) / total); $('timerBar').style.width = (left * 100) + '%'; if (left <= 0) { clearInterval(timerId); answer(null, null, true); } }, 100);
+  }
+}
+function addChip(i, w, el){
+  if (R.answered) return;
+  el.classList.add('used');
+  const c = document.createElement('button'); c.className = 'chip'; c.textContent = w;
+  c.addEventListener('click', () => { if (R.answered) return; R.built = R.built.filter(b => b.el !== c); c.remove(); el.classList.remove('used'); $('mainBtn').disabled = !R.built.length; });
+  $('built').appendChild(c); R.built.push({ w, el: c });
+  $('mainBtn').disabled = false;
+}
+function answer(choice, btn, timeout){
+  if (R.answered) return;
+  R.answered = true; clearInterval(timerId);
+  const q = R.q, id = R.items[R.i];
+  let ok;
+  if (q.builder) { const got = R.built.map(b => b.w).join(''); ok = !timeout && got === q.answer; }
+  else {
+    ok = !timeout && choice === q.answer;
+    $('opts').querySelectorAll('button').forEach(b => { b.disabled = true; if (b.dataset.key === q.answer) b.classList.add('right'); });
+    if (btn && !ok) btn.classList.add('wrong');
+  }
+  const s = st(R.dk, id); ok ? s.r++ : s.w++; save();
+  if (ok) { R.score++; sfx.right(); } else { sfx.wrong(); R.mistakes.push(q.reveal); }
+  const r = q.reveal;
+  $('fbR').className = 'r ' + (ok ? 'ok' : 'no');
+  $('fbR').textContent = ok ? pick(['ถูกต้อง! Correct', 'เก่งมาก! Well done', 'ใช่เลย! Spot on']) : timeout ? "Time's up" : 'Not quite';
+  $('fbX').innerHTML = `<span class="th">${esc(r.th)}</span><br><span class="s">${esc(r.snd)}</span><br>${esc(r.en)}` + (r.note ? `<br><span class="m">${esc(r.note)}</span>` : '');
+  $('fb').hidden = false;
+  speak(r.th);
+  $('mainBtn').hidden = false; $('mainBtn').disabled = false;
+  $('mainBtn').textContent = R.i + 1 >= R.items.length ? 'See score' : 'Next';
+}
+$('mainBtn').addEventListener('click', () => { if (!R.answered) answer(); else { R.i++; nextQ(); } });
+$('listen').addEventListener('click', () => { if (R && R.q) speak(R.q.say); });
+$('speak').addEventListener('click', () => { if (R && R.q) speak(R.q.say); });
+function finish(){
+  clearInterval(timerId);
+  $('doneTitle').textContent = DECKS[R.dk].name + ' · ' + LEVELS[R.lvl][0];
+  $('score').textContent = R.score + '/' + R.items.length;
+  const pct = R.score / R.items.length;
+  $('scoreMsg').textContent = pct === 1 ? 'Perfect! Try the next level up.' : pct >= .8 ? 'เก่งมาก, strong work.' : pct >= .5 ? 'Good effort. Missed ones come back more often.' : 'Tough round. Missed ones come back more often.';
+  const m = $('mist'); m.innerHTML = ''; m.hidden = !R.mistakes.length;
+  R.mistakes.forEach(x => { const d = document.createElement('div'); d.innerHTML = `<span class="th">${esc(x.th)}</span> <span class="s">${esc(x.snd)}</span><br>${esc(x.en)}`; m.appendChild(d); });
+  show('done'); sfx.done();
+}
+$('again').addEventListener('click', () => startRound(R.dk));
+[$('homeBtn'), $('homeBtn2'), $('againHome')].forEach(b => b.addEventListener('click', () => { clearInterval(timerId); try { speechSynthesis.cancel(); } catch(e){} renderHome(); show('home'); }));
+
+function renderHome(){
+  const lv = $('levels'); lv.innerHTML = '';
+  LEVELS.forEach(([n, d], i) => { const b = document.createElement('button'); b.innerHTML = esc(n) + '<small>' + esc(d) + '</small>'; b.setAttribute('aria-pressed', data.level === i); b.addEventListener('click', () => { data.level = i; save(); renderHome(); }); lv.appendChild(b); });
+  const t = $('tiles'); t.innerHTML = '';
+  const groups = [...new Set(DATA.decks.map(d => d.group))];
+  groups.forEach(gname => {
+    const l = document.createElement('div'); l.className = 'glbl'; l.textContent = gname; t.appendChild(l);
+    const g = document.createElement('div'); g.className = 'tgrid';
+    DATA.decks.filter(d => d.group === gname).forEach(d => {
+      const S = Object.values(data.stats[d.key] || {}), r = S.reduce((a, s) => a + s.r, 0), w = S.reduce((a, s) => a + s.w, 0);
+      const b = document.createElement('button'); b.className = 'tile';
+      b.innerHTML = `<b>${esc(d.name)}</b><span class="d">${esc(d.desc)}</span><span class="p">${r + w ? Math.round(r / (r + w) * 100) + '% · ' : ''}${S.length}/${d.items.length} practised</span>`;
+      b.addEventListener('click', () => startRound(d.key));
+      g.appendChild(b);
+    });
+    t.appendChild(g);
+  });
+  $('fxBtn').textContent = 'Sounds: ' + (fxOn ? 'on' : 'off');
+  voiceLabel();
+}
+renderHome();
+</script>
+</body>
+</html>
